@@ -89,9 +89,12 @@ const SalesRoutes = require('./routes/SalesRoutes');
 const notificationRoutes = require("./routes/notificationRoutes");
 const listingRoutes = require("./routes/listingRoutes");
 const leaveRoutes = require("./routes/leaveRoutes");
+const documentRoutes =require("./routes/DocumentRoutes")
 
 
 
+
+app.use("/api/documents", documentRoutes);
 app.use("/api/auth", authRoutes);       // Login
 app.use("/api/admin", adminRoutes);     // Admin-only features (add employee)
 app.use("/api/tasks", taskRoutes);
