@@ -100,3 +100,71 @@ exports.getUpcomingBirthdays = async (req, res) => {
     res.status(500).json({ msg: err.message });
   }
 };
+
+
+// raiseTicket
+
+exports.raiseTicket = async (req, res) => {
+  try {
+    const { title, comment } = req.body;
+
+    const employee = await Employee.findById(req.user.id);
+
+    employee.tickets.push({ title, comment });
+
+    await employee.save();
+
+    res.status(201).json({
+      msg: "Ticket raised successfully",
+      tickets: employee.tickets,
+    });
+  } catch (err) {
+    res.status(500).json({ msg: err.message });
+  }
+};
+
+exports.getMyTickets = async (req, res) => {
+  try {
+    const employee = await Employee.findById(req.user.id);
+
+    res.json(employee.tickets);
+  } catch (err) {
+    res.status(500).json({ msg: err.message });
+  }
+};
+
+// exports.getAllTickets = async (req, res) => {
+//   try {
+//     const employees = await Employee.find().select("name email tickets");
+
+//     res.json(employees);
+//   } catch (err) {
+//     res.status(500).json({ msg: err.message });
+//   }
+// };
+
+// exports.updateTicketStatus = async (req, res) => {
+//   try {
+//     const { empId, ticketId } = req.params;
+//     const { status } = req.body;
+
+//     const employee = await Employee.findById(empId);
+   
+//     const ticket = employee.tickets.id(ticketId);
+
+//     if (!ticket) {
+//       return res.status(404).json({ msg: "Ticket not found" });
+//     }
+
+//     ticket.status = status;
+
+//     await employee.save();
+
+//     res.json({
+//       msg: "Status updated",
+//       ticket,
+//     });
+//   } catch (err) {
+//     res.status(500).json({ msg: err.message });
+//   }
+// };

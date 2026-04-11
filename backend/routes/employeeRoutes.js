@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { getAllEmployees, employeesCount, deleteEmployees,getUpcomingBirthdays } = require("../controllers/employeeController");
+const { getAllEmployees, employeesCount, deleteEmployees,getUpcomingBirthdays,raiseTicket,getMyTickets,} = require("../controllers/employeeController");
 const { getEmployeePerformance } = require("../controllers/employeeController");
 // const { protect } = require("../middleware/authMiddleware");
 const authMiddleware = require("../middleware/auth");
@@ -28,6 +28,10 @@ router.get("/sales-employees", authMiddleware, async (req, res) => {
     res.status(500).json({ error: "Failed to fetch sales employees" });
   }
 });
+// Employee
+router.post("/raise",  authMiddleware, raiseTicket);
+router.get("/my",  authMiddleware, getMyTickets);
+
 
 
 module.exports = router;
