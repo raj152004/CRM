@@ -140,6 +140,45 @@ exports.getAll = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
+
+// exports.applyLateRequest = async (req, res) => {
+//   try {
+//     const { reason } = req.body;
+//     const date = moment().format("YYYY-MM-DD");
+
+//     if (!reason) {
+//       return res.status(400).json({ msg: "Reason is required" });
+//     }
+
+    
+
+//     let attendance = await Attendance.findOne({
+//       employee: req.user.id,
+//       date,
+//     });
+
+    
+//     if (!attendance) {
+//       attendance = await Attendance.create({
+//         employee: req.user.id,
+//         date,
+//         isLate: true,
+//         lateReason: reason,
+//         lateStatus: "pending",
+//       });
+//     } else {
+//       attendance.isLate = true;
+//       attendance.lateReason = reason;
+//       attendance.lateStatus = "pending";
+//       await attendance.save();
+//     }
+
+//     res.json({ msg: "Late request sent", attendance });
+
+//   } catch (err) {
+//     res.status(500).json({ msg: err.message });
+//   }
+// };
 exports.applyLateRequest = async (req, res) => {
   try {
     const { reason } = req.body;
@@ -180,7 +219,6 @@ exports.applyLateRequest = async (req, res) => {
     res.status(500).json({ msg: err.message });
   }
 };
-
 exports.getMyLateRequests = async (req, res) => {
   const data = await Attendance.find({
     employee: req.user.id,
