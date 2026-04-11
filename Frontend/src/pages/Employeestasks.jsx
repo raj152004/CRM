@@ -15,7 +15,7 @@ const TasksPage = () => {
     try {
       setLoading(true);
       const token = localStorage.getItem("token");
-      const res = await axios.get("http://localhost:5000/api/tasks/my-tasks", {
+      const res = await axios.get("http://localhost:5000/api/tasks/my", {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = Array.isArray(res.data) ? res.data : res.data.tasks || [];
