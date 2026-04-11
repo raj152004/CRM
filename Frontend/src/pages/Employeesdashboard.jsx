@@ -2,55 +2,41 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import toast from "react-hot-toast";
 import axios from "axios";
-import { FaBirthdayCake, FaClock, FaExclamationTriangle, FaTimes, FaCalendarAlt, FaBullhorn, FaSpinner } from "react-icons/fa"; 
+import { FaBirthdayCake, FaClock, FaExclamationTriangle, FaTimes, FaCalendarAlt, FaBullhorn, FaSpinner } from "react-icons/fa";
 
-const GOLD_COLORS = ["#D4AF37", "#AA8C2C", "#333333"]; 
-const OFFICE_COORDS = { lat: 22.7196, lng: 75.8577 }; 
-const ALLOWED_RADIUS_METERS = 50000; 
-
+const GOLD_COLORS = ["#D4AF37", "#AA8C2C", "#333333"];
+const OFFICE_COORDS = { lat: 22.7196, lng: 75.8577 };
+const ALLOWED_RADIUS_METERS = 50000;
 const EmployeesDashboard = () => {
   const { user } = useAuth();
-  
   const [statusSummary, setStatusSummary] = useState({ completed: 0, pending: 0, delayed: 0 });
   const [isPunchedIn, setIsPunchedIn] = useState(false);
-  const [attendanceStatus, setAttendanceStatus] = useState("Absent"); 
+  const [attendanceStatus, setAttendanceStatus] = useState("Absent");
   const [loading, setLoading] = useState(false);
   const [locationLoading, setLocationLoading] = useState(false);
-
   const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
   const [isHalfDayModalOpen, setIsHalfDayModalOpen] = useState(false);
-  const [isLatePunchModalOpen, setIsLatePunchModalOpen] = useState(false); 
-  
+  const [isLatePunchModalOpen, setIsLatePunchModalOpen] = useState(false);
   const [leaveDetails, setLeaveDetails] = useState("");
   const [halfDayDetails, setHalfDayDetails] = useState("");
-  const [lateReason, setLateReason] = useState(""); 
-  
+  const [lateReason, setLateReason] = useState("");
   const [leavePending, setLeavePending] = useState(false);
   const [halfDayPending, setHalfDayPending] = useState(false);
-  
-  // Naya State: Isse pata chalega ki HR ne approve kiya ya nahi
-  const [latePunchPending, setLatePunchPending] = useState(false); 
-
+  const [latePunchPending, setLatePunchPending] = useState(false);
   const [upcomingBirthdays, setUpcomingBirthdays] = useState([]);
-  const [showBirthdayCard, setShowBirthdayCard] = useState(false); 
-
-  // YAHAN UPDATE KIYA: Dummy data hata kar khali array kiya API ke liye
+  const [showBirthdayCard, setShowBirthdayCard] = useState(false);
   const [notices, setNotices] = useState([]);
-
   const token = localStorage.getItem("token");
 
-  // --- SMART FRONTEND LOCK LOGIC (Refresh hone par button gayab nahi hoga) ---
   useEffect(() => {
     if (user) {
       const today = new Date().toDateString();
-      // Browser memory se check karo ki kya aaj request bheji gayi thi?
       if (localStorage.getItem(`lateReq_${user.email}`) === today) setLatePunchPending(true);
       if (localStorage.getItem(`halfDayReq_${user.email}`) === today) setHalfDayPending(true);
       if (localStorage.getItem(`leaveReq_${user.email}`) === today) setLeavePending(true);
     }
   }, [user]);
 
-  // --- 1. FETCH LIVE DATA ON PAGE LOAD ---
   useEffect(() => {
     const fetchDashboardData = async () => {
       if (!token) return;
@@ -66,36 +52,30 @@ const EmployeesDashboard = () => {
 
         const status = attRes.data;
 
-        // Backend se punch status check kar rahe hain
         if (status.punchedIn) {
           setIsPunchedIn(true);
           setAttendanceStatus(status.status || "Present");
-        } 
-        
-        // --- SMART UNLOCK LOGIC (Jab HR action le) ---
-        
-        // 1. LATE PUNCH LOGIC
+        }
+
         if (status.lateStatus === "pending") {
           setLatePunchPending(true);
         } else if (status.lateStatus === "approved" || status.lateStatus === "rejected") {
           setLatePunchPending(false);
-          localStorage.removeItem(`lateReq_${user?.email}`); // HR ne action le liya, lock hatao
+          localStorage.removeItem(`lateReq_${user?.email}`);
         }
 
-        // 2. HALF DAY LOGIC
         if (status.halfDayStatus === "pending") {
           setHalfDayPending(true);
         } else if (status.halfDayStatus === "approved" || status.halfDayStatus === "rejected") {
           setHalfDayPending(false);
-          localStorage.removeItem(`halfDayReq_${user?.email}`); // HR ne action le liya, lock hatao
+          localStorage.removeItem(`halfDayReq_${user?.email}`);
         }
 
-        // 3. LEAVE LOGIC
         if (status.leaveStatus === "pending") {
           setLeavePending(true);
         } else if (status.leaveStatus === "approved" || status.leaveStatus === "rejected") {
           setLeavePending(false);
-          localStorage.removeItem(`leaveReq_${user?.email}`); // HR ne action le liya, lock hatao
+          localStorage.removeItem(`leaveReq_${user?.email}`);
         }
 
         const bdayRes = await axios.get("http://localhost:5000/api/employees/birthdays/upcoming", {
@@ -103,12 +83,11 @@ const EmployeesDashboard = () => {
         });
         setUpcomingBirthdays(bdayRes.data || []);
 
-        // YAHAN UPDATE KIYA: API Se live notices fetch kar rahe hain
         const noticesRes = await axios.get("http://localhost:5000/api/notices", {
           headers: { Authorization: `Bearer ${token}` }
         });
         const liveNotices = noticesRes.data || [];
-        // Dashboard par sirf 4 naye notices dikhayenge taaki UI bhara-bhara na lage
+
         setNotices(liveNotices.slice(0, 4));
 
       } catch (err) {
@@ -122,20 +101,20 @@ const EmployeesDashboard = () => {
     const hasCardBeenShown = sessionStorage.getItem("birthdayCardShown");
     if (upcomingBirthdays.length > 0 && !hasCardBeenShown) {
       setShowBirthdayCard(true);
-      sessionStorage.setItem("birthdayCardShown", "true"); 
+      sessionStorage.setItem("birthdayCardShown", "true");
       const timer = setTimeout(() => setShowBirthdayCard(false), 60000);
       return () => clearTimeout(timer);
     }
   }, [upcomingBirthdays]);
 
   const calculateDistance = (lat1, lon1, lat2, lon2) => {
-    const R = 6371e3; 
+    const R = 6371e3;
     const rad = Math.PI / 180;
     const dLat = (lat2 - lat1) * rad;
     const dLon = (lon2 - lon1) * rad;
     const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c; 
+    return R * c;
   };
 
   const handleLocationPunch = (actionType) => {
@@ -143,7 +122,7 @@ const EmployeesDashboard = () => {
       const now = new Date();
       if (now.getHours() > 10 || (now.getHours() === 10 && now.getMinutes() > 15)) {
         setIsLatePunchModalOpen(true);
-        return; 
+        return;
       }
     }
 
@@ -153,12 +132,12 @@ const EmployeesDashboard = () => {
       setLocationLoading(false);
       return;
     }
-    
+
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
         const distance = calculateDistance(latitude, longitude, OFFICE_COORDS.lat, OFFICE_COORDS.lng);
-        
+
         if (distance > ALLOWED_RADIUS_METERS) {
           toast.error(`Punch Failed: You are ${Math.round(distance)}m away.`);
           setLocationLoading(false);
@@ -178,11 +157,11 @@ const EmployeesDashboard = () => {
     setLoading(true);
     try {
       const endpoint = actionType === "In" ? "punch-in" : "punch-out";
-      const res = await axios.post(`http://localhost:5000/api/attendance/${endpoint}`, 
-        { email: user?.email, name: user?.name }, 
+      const res = await axios.post(`http://localhost:5000/api/attendance/${endpoint}`,
+        { email: user?.email, name: user?.name },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      
+
       setIsPunchedIn(actionType === "In");
       setAttendanceStatus(actionType === "In" ? "Present" : "Absent");
       toast.success(res.data?.msg || `Punched ${actionType} Successfully`);
@@ -198,16 +177,14 @@ const EmployeesDashboard = () => {
     if (!lateReason.trim()) return toast.error("Please provide a reason for being late");
     setLoading(true);
     try {
-      await axios.post("http://localhost:5000/api/attendance/late-request", 
+      await axios.post("http://localhost:5000/api/attendance/late-request",
         { reason: lateReason, name: user?.name, email: user?.email },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       toast.success("Late Entry approval sent to HR.");
       setIsLatePunchModalOpen(false);
       setLateReason("");
-      
-      // ISSE BUTTON LOCK HO JAYEGA AUR REFRESH PAR BHI RAHEGA
-      setLatePunchPending(true); 
+      setLatePunchPending(true);
       localStorage.setItem(`lateReq_${user?.email}`, new Date().toDateString());
 
     } catch (err) {
@@ -221,15 +198,13 @@ const EmployeesDashboard = () => {
     if (!halfDayDetails.trim()) return toast.error("Please provide a reason");
     setLoading(true);
     try {
-      await axios.post("http://localhost:5000/api/leave/halfday", 
+      await axios.post("http://localhost:5000/api/leave/halfday",
         { reason: halfDayDetails, name: user?.name, email: user?.email },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       toast.success("Half Day request sent for approval.");
       setIsHalfDayModalOpen(false);
       setHalfDayDetails("");
-      
-      // ISSE BUTTON LOCK HO JAYEGA AUR REFRESH PAR BHI RAHEGA
       setHalfDayPending(true);
       localStorage.setItem(`halfDayReq_${user?.email}`, new Date().toDateString());
 
@@ -244,15 +219,13 @@ const EmployeesDashboard = () => {
     if (!leaveDetails.trim()) return toast.error("Please provide leave details");
     setLoading(true);
     try {
-      await axios.post("http://localhost:5000/api/leave", 
+      await axios.post("http://localhost:5000/api/leave",
         { reason: leaveDetails, name: user?.name, email: user?.email },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       toast.success("Leave application sent for approval.");
       setIsLeaveModalOpen(false);
       setLeaveDetails("");
-      
-      // ISSE BUTTON LOCK HO JAYEGA AUR REFRESH PAR BHI RAHEGA
       setLeavePending(true);
       localStorage.setItem(`leaveReq_${user?.email}`, new Date().toDateString());
 
@@ -267,7 +240,7 @@ const EmployeesDashboard = () => {
 
   return (
     <div className="p-4 sm:p-6 bg-[#F5F5F5] min-h-screen font-sans relative">
-      
+
       {/* BIRTHDAY CARD MODAL */}
       {showBirthdayCard && upcomingBirthdays.length > 0 && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 backdrop-blur-md p-4 animate-in fade-in zoom-in duration-500">
@@ -365,18 +338,17 @@ const EmployeesDashboard = () => {
 
         <div className="bg-white p-4 rounded-2xl shadow-lg border border-[#D4AF37]/20 flex flex-col md:flex-row items-center gap-4 w-full lg:w-auto">
           <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 w-full md:w-auto">
-            
+
             {/* PUNCH IN / WAITING BUTTON */}
             <button
               onClick={() => handleLocationPunch("In")}
               disabled={loading || locationLoading || isPunchedIn || latePunchPending}
-              className={`w-full sm:w-auto px-4 sm:px-6 py-2.5 rounded-xl font-bold uppercase tracking-widest text-[10px] transition-all transform active:scale-95 shadow-md flex items-center justify-center gap-2 ${
-                latePunchPending 
-                ? "bg-yellow-500 text-white cursor-not-allowed" // Waiting Style
-                : isPunchedIn 
-                ? "bg-gray-200 text-gray-400" 
-                : "bg-[#D4AF37] text-white hover:bg-[#AA8C2C]"
-              }`}
+              className={`w-full sm:w-auto px-4 sm:px-6 py-2.5 rounded-xl font-bold uppercase tracking-widest text-[10px] transition-all transform active:scale-95 shadow-md flex items-center justify-center gap-2 ${latePunchPending
+                  ? "bg-yellow-500 text-white cursor-not-allowed"
+                  : isPunchedIn
+                    ? "bg-gray-200 text-gray-400"
+                    : "bg-[#D4AF37] text-white hover:bg-[#AA8C2C]"
+                }`}
             >
               {latePunchPending ? "Pending" : locationLoading && !isPunchedIn ? <FaSpinner className="animate-spin" /> : "Punch In"}
             </button>
@@ -384,38 +356,35 @@ const EmployeesDashboard = () => {
             <button
               onClick={() => handleLocationPunch("Out")}
               disabled={loading || locationLoading || !isPunchedIn}
-              className={`w-full sm:w-auto px-4 sm:px-6 py-2.5 rounded-xl font-bold uppercase tracking-widest text-[10px] transition-all transform active:scale-95 shadow-md flex items-center justify-center gap-2 ${
-                !isPunchedIn ? "bg-gray-200 text-gray-400" : "bg-black text-white hover:bg-gray-800"
-              }`}
+              className={`w-full sm:w-auto px-4 sm:px-6 py-2.5 rounded-xl font-bold uppercase tracking-widest text-[10px] transition-all transform active:scale-95 shadow-md flex items-center justify-center gap-2 ${!isPunchedIn ? "bg-gray-200 text-gray-400" : "bg-black text-white hover:bg-gray-800"
+                }`}
             >
               {locationLoading && isPunchedIn ? <FaSpinner className="animate-spin" /> : "Punch Out"}
             </button>
 
             {!isPunchedIn && attendanceStatus === "Absent" && (
-             <button
-              onClick={() => !halfDayPending && setIsHalfDayModalOpen(true)}
-              disabled={halfDayPending}
-              className={`w-full sm:w-auto px-4 sm:px-6 py-2.5 rounded-xl font-bold uppercase text-[10px] border-2 transition-all ${
-                halfDayPending 
-                ? "border-gray-200 text-gray-400 bg-gray-50 cursor-not-allowed" 
-                : "border-[#D4AF37] text-[#D4AF37] hover:bg-[#D4AF37] hover:text-white"
-              }`}
-            >
-              {halfDayPending ? "Pending" : "Half Day"}
-            </button>
+              <button
+                onClick={() => !halfDayPending && setIsHalfDayModalOpen(true)}
+                disabled={halfDayPending}
+                className={`w-full sm:w-auto px-4 sm:px-6 py-2.5 rounded-xl font-bold uppercase text-[10px] border-2 transition-all ${halfDayPending
+                    ? "border-gray-200 text-gray-400 bg-gray-50 cursor-not-allowed"
+                    : "border-[#D4AF37] text-[#D4AF37] hover:bg-[#D4AF37] hover:text-white"
+                  }`}
+              >
+                {halfDayPending ? "Pending" : "Half Day"}
+              </button>
             )}
 
-           <button
-            onClick={() => !leavePending && setIsLeaveModalOpen(true)}
-            disabled={leavePending}
-            className={`w-full sm:w-auto px-4 sm:px-6 py-2.5 rounded-xl font-bold uppercase text-[10px] shadow-md transition-all ${
-              leavePending 
-              ? "bg-gray-300 text-gray-500 cursor-not-allowed" 
-              : "bg-gray-800 text-white hover:bg-black"
-            }`}
-          >
-            {leavePending ? "Pending" : "Leave"}
-          </button>
+            <button
+              onClick={() => !leavePending && setIsLeaveModalOpen(true)}
+              disabled={leavePending}
+              className={`w-full sm:w-auto px-4 sm:px-6 py-2.5 rounded-xl font-bold uppercase text-[10px] shadow-md transition-all ${leavePending
+                  ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                  : "bg-gray-800 text-white hover:bg-black"
+                }`}
+            >
+              {leavePending ? "Pending" : "Leave"}
+            </button>
           </div>
         </div>
       </div>

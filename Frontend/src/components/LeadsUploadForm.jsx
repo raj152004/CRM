@@ -1,197 +1,3 @@
-// import React, { useState, useEffect } from "react";
-// import axios from "axios";
-// import toast from "react-hot-toast";
-// import * as XLSX from "xlsx";
-// import { io } from "socket.io-client";
-// import socket from "../soket_io"; 
-
-// const LeadUploadForm = ({ onLeadAdded }) => {
-//   const [lead, setLead] = useState({
-//     roCode: "",
-//     name: "",
-//     address: "",
-//     state: "",
-//     contact: "",
-//   });
-
-//   const [assignedTo, setAssignedTo] = useState("");
-//   const [salesEmployees, setSalesEmployees] = useState([]);
-//   const [excelFile, setExcelFile] = useState(null);
-
-//   useEffect(() => {
-//     const fetchSalesEmployees = async () => {
-//       try {
-//         const token = localStorage.getItem("token");
-//         const res = await axios.get("/api/employees/sales-employees", {
-//           headers: { Authorization: `Bearer ${token}` },
-//         });
-//         setSalesEmployees(res.data);
-//       } catch (error) {
-//         console.error("Error fetching sales employees:", error);
-//         toast.error("Failed to load sales employees");
-//       }
-//     };
-
-//     fetchSalesEmployees();
-//   }, []);
-
-//   const handleChange = (e) => {
-//     setLead({ ...lead, [e.target.name]: e.target.value });
-//   };
-
-//   const handleFileChange = (e) => {
-//     setExcelFile(e.target.files[0]);
-//   };
-
-//   const handleExcelUpload = async () => {
-//     if (!assignedTo) return toast.error("Please select a sales employee.");
-//     if (!excelFile) return toast.error("Please select an Excel file.");
-
-//     const formData = new FormData();
-//     formData.append("excelFile", excelFile);
-//     formData.append("assignedTo", assignedTo);
-
-//     try {
-//       const token = localStorage.getItem("token");
-//       await axios.post("/api/lead/upload-excel", formData, {
-//         headers: {
-//           Authorization: `Bearer ${token}`,
-//         },
-//       });
-
-//       toast.success("Excel uploaded successfully!");
-//       socket.emit("send_notification", {
-//         receiverId: assignedTo,
-//         message: `You have been assigned new leads via Excel upload.`,
-//         type: "lead",
-//       });
-//       setExcelFile(null);
-//     } catch (err) {
-//       console.error("Error uploading Excel file:", err);
-//       toast.error("Failed to upload Excel file.");
-//     }
-//   };
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     if (!assignedTo) return toast.error("Please select a sales employee.");
-
-//     try {
-//       const token = localStorage.getItem("token");
-//       const res = await axios.post(
-//         "/api/lead",
-//         {
-//           ...lead,
-//           assignedTo,
-//           source: "manual",
-//         },
-//         {
-//           headers: { Authorization: `Bearer ${token}` },
-//         }
-//       );
-
-//       toast.success("Manual lead uploaded!");
-
-//       //FIXED NOTIFICATION
-//       socket.emit("send_notification", {
-//         receiverId: assignedTo,
-//         message: `You have been assigned a new lead: ${lead.name}`,
-//         type: "lead",
-//       });
-
-//       onLeadAdded(res.data);
-//       setLead({ roCode: "", name: "", address: "", state: "", contact: "" });
-//     } catch (error) {
-//       console.error("Error uploading manual lead:", error);
-//       toast.error("Failed to upload lead.");
-//     }
-//   };
-
-//   return (
-//     <form className="form-container" onSubmit={handleSubmit}>
-//       <h2>Upload New Lead</h2>
-
-//       <div className="form-group">
-//         <label>Assign to Sales Employee</label>
-//         <select
-//           value={assignedTo}
-//           onChange={(e) => setAssignedTo(e.target.value)}
-//           required
-//         >
-//           <option value="">Select Sales Employee</option>
-//           {salesEmployees.map((emp) => (
-//             <option key={emp._id} value={emp.email}>
-//               {emp.name} ({emp.email})
-//             </option>
-//           ))}
-//         </select>
-//       </div>
-
-//       <hr />
-
-//       <h3>Manual Lead Entry</h3>
-
-//       <div className="form-group">
-//         <label>RO Code</label>
-//         <input
-//           name="roCode"
-//           value={lead.roCode}
-//           onChange={handleChange}
-//           required
-//         />
-//       </div>
-
-//       <div className="form-group">
-//         <label>Name</label>
-//         <input name="name" value={lead.name} onChange={handleChange} required />
-//       </div>
-
-//       <div className="form-group">
-//         <label>Contact</label>
-//         <input
-//           name="contact"
-//           value={lead.contact}
-//           onChange={handleChange}
-//           required
-//         />
-//       </div>
-
-//       <div className="form-group">
-//         <label>Address</label>
-//         <input
-//           name="address"
-//           value={lead.address}
-//           onChange={handleChange}
-//           required
-//         />
-//       </div>
-
-//       <div className="form-group">
-//         <label>State</label>
-//         <input
-//           name="state"
-//           value={lead.state}
-//           onChange={handleChange}
-//           required
-//         />
-//       </div>
-
-//       <button type="submit" className="submit-btn">
-//         Upload Manual Lead
-//       </button>
-
-//       <hr />
-
-//       <h3>Bulk Upload via Excel</h3>
-//       <input type="file" accept=".xlsx, .xls" onChange={handleFileChange} />
-//       <button type="button" onClick={handleExcelUpload}>
-//         Upload Excel
-//       </button>
-//     </form>
-//   );
-// };
-
-// export default LeadUploadForm;
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
@@ -307,8 +113,8 @@ const LeadUploadForm = ({ onLeadAdded }) => {
 
   return (
     <div className={`${smokeWhite} min-h-screen p-4 md:p-8 flex justify-center`}>
-      <form 
-        className={`w-full max-w-2xl bg-white rounded-xl shadow-xl border-t-4 ${goldBorder} p-6 md:p-10`} 
+      <form
+        className={`w-full max-w-2xl bg-white rounded-xl shadow-xl border-t-4 ${goldBorder} p-6 md:p-10`}
         onSubmit={handleSubmit}
       >
         <h2 className={`text-2xl md:text-3xl font-bold ${metallicGold} mb-6 text-center uppercase tracking-tight`}>
@@ -357,11 +163,11 @@ const LeadUploadForm = ({ onLeadAdded }) => {
           </div>
           <div className="space-y-2">
             <label className="text-xs font-bold text-gray-500 uppercase">Name</label>
-            <input 
-              name="name" 
-              value={lead.name} 
-              onChange={handleChange} 
-              required 
+            <input
+              name="name"
+              value={lead.name}
+              onChange={handleChange}
+              required
               placeholder="Lead Name"
               className="w-full p-3 border rounded-lg focus:border-[#D4AF37] outline-none"
             />
@@ -401,8 +207,8 @@ const LeadUploadForm = ({ onLeadAdded }) => {
           </div>
         </div>
 
-        <button 
-          type="submit" 
+        <button
+          type="submit"
           className={`w-full mt-8 ${goldBg} hover:bg-[#AA8C2C] text-white font-bold py-3 rounded-lg shadow-lg transform active:scale-95 transition-all uppercase tracking-widest`}
         >
           Upload
@@ -420,14 +226,14 @@ const LeadUploadForm = ({ onLeadAdded }) => {
         </h3>
 
         <div className="flex flex-col sm:flex-row gap-4 items-center">
-          <input 
-            type="file" 
-            accept=".xlsx, .xls" 
-            onChange={handleFileChange} 
+          <input
+            type="file"
+            accept=".xlsx, .xls"
+            onChange={handleFileChange}
             className="w-full file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#F5F5F5] file:text-[#D4AF37] hover:file:bg-[#ececec] transition-all cursor-pointer border p-2 rounded-lg"
           />
-          <button 
-            type="button" 
+          <button
+            type="button"
             onClick={handleExcelUpload}
             className={`w-full sm:w-auto px-8 py-3 border-2 ${goldBorder} ${metallicGold} font-bold rounded-lg hover:bg-[#D4AF37] hover:text-white transition-all transform active:scale-95 uppercase text-sm tracking-tighter`}
           >

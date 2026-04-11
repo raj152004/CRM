@@ -8,19 +8,16 @@ const EmployeeReportPage = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const token = localStorage.getItem("token");
-
-  // --- FETCH REAL REPORTS FROM BACKEND ---
   const fetchAllReports = async () => {
     try {
       setLoading(true);
-      // Backend API call: Sabhi employees ki reports fetch karne ke liye
       const res = await axios.get("http://localhost:5000/api/report/all", {
         headers: { Authorization: `Bearer ${token}` }
       });
       setReports(res.data);
     } catch (err) {
       console.error("Fetch Error:", err);
-      // Error handling: Agar data nahi milta toh empty state dikhayega
+
       toast.error("Failed to sync staff reports");
     } finally {
       setLoading(false);
@@ -32,7 +29,7 @@ const EmployeeReportPage = () => {
   }, [token]);
 
   // Search Filter Logic
-  const filteredReports = reports.filter(report => 
+  const filteredReports = reports.filter(report =>
     report.employeeId?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     report.department?.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -42,7 +39,7 @@ const EmployeeReportPage = () => {
   return (
     <div className="min-h-screen bg-[#F5F5F5] p-4 sm:p-8 font-sans text-[#333333]">
       <div className="max-w-6xl mx-auto">
-        
+
         {/* HEADER & EXPORT */}
         <div className="mb-8 border-b border-[#D4AF37]/30 pb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
@@ -59,8 +56,8 @@ const EmployeeReportPage = () => {
         {/* SEARCH BAR */}
         <div className="mb-6 relative group">
           <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#D4AF37] transition-colors" />
-          <input 
-            type="text" 
+          <input
+            type="text"
             placeholder="Search by Executive Name or Department..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -70,7 +67,7 @@ const EmployeeReportPage = () => {
 
         {/* DATA SECTION */}
         <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden">
-          
+
           {/* DESKTOP TABLE VIEW */}
           <div className="hidden lg:block overflow-x-auto">
             <table className="w-full text-left">
@@ -130,7 +127,7 @@ const EmployeeReportPage = () => {
                     </span>
                   </div>
                 </div>
-                
+
                 <div className="bg-gray-50 p-4 rounded-2xl border-l-4 border-[#D4AF37] shadow-inner">
                   <p className="text-[9px] font-black text-gray-400 uppercase mb-2 flex items-center gap-1">
                     <FaClipboardList size={10} /> Accomplishments:
@@ -146,7 +143,7 @@ const EmployeeReportPage = () => {
           {filteredReports.length === 0 && (
             <div className="text-center py-20 px-4">
               <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-200">
-                 <FaClipboardList size={30} />
+                <FaClipboardList size={30} />
               </div>
               <p className="text-gray-400 font-black uppercase text-xs tracking-widest">No reports found in the archive.</p>
             </div>

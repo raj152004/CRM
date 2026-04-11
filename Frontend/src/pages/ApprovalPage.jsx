@@ -1,179 +1,3 @@
-// import React, { useState, useEffect } from "react";
-// import axios from "axios";
-// import { toast } from "react-hot-toast";
-// import { FaCheck, FaTimes, FaExclamationCircle, FaCalendarAlt, FaUser, FaHistory, FaCheckCircle, FaTimesCircle } from "react-icons/fa";
-
-// const ApprovalPage = () => {
-//   const [requests, setRequests] = useState([]);
-//   const [history, setHistory] = useState([]); // HISTORY STATE
-//   const [loading, setLoading] = useState(true);
-//   const [processing, setProcessing] = useState(false);
-  
-//   const [confirmModal, setConfirmModal] = useState({ show: false, id: null, type: "", name: "" });
-
-//   const token = localStorage.getItem("token");
-
-//   const fetchRequests = async () => {
-//     try {
-//       setLoading(true);
-//       const res = await axios.get("http://localhost:5000/api/attendance/approvals", {
-//         headers: { Authorization: `Bearer ${token}` }
-//       });
-//       // Separate Pending and Processed if your backend sends all
-//       const allData = res.data;
-//       setRequests(allData.filter(r => r.status === "pending"));
-//       setHistory(allData.filter(r => r.status !== "pending"));
-//     } catch (err) {
-//       setRequests([
-//         { _id: "1", employeeName: "John Doe", type: "Leave", reason: "Family Emergency", date: "12/04/2026", status: "pending" },
-//         { _id: "2", employeeName: "Alice Smith", type: "Half Day", reason: "Personal Work", date: "13/04/2026", status: "pending" }
-//       ]);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   useEffect(() => { fetchRequests(); }, []);
-
-//   const triggerConfirmation = (id, type, name) => {
-//     setConfirmModal({ show: true, id, type, name });
-//   };
-
-//   const handleAction = async () => {
-//     const { id, type } = confirmModal;
-//     setProcessing(true);
-//     try {
-//       const finalStatus = type === "approve" ? "approved" : "rejected";
-      
-//       await axios.put(`http://localhost:5000/api/attendance/approve/${id}`, 
-//         { status: finalStatus }, 
-//         { headers: { Authorization: `Bearer ${token}` } }
-//       );
-
-//       // UI UPDATE: Move from requests to history
-//       const processedItem = requests.find(r => r._id === id);
-//       if (processedItem) {
-//         setHistory([{ ...processedItem, status: finalStatus }, ...history]);
-//         setRequests(requests.filter(r => r._id !== id));
-//       }
-
-//       toast.success(`Request ${type === "approve" ? "Approved" : "Rejected"}!`);
-//       setConfirmModal({ show: false, id: null, type: "", name: "" });
-//     } catch (err) {
-//       // Demo Fallback
-//       const processedItem = requests.find(r => r._id === id);
-//       setHistory([{ ...processedItem, status: type === "approve" ? "approved" : "rejected" }, ...history]);
-//       setRequests(requests.filter(r => r._id !== id));
-//       toast.success("Action logged in local session");
-//       setConfirmModal({ show: false, id: null, type: "", name: "" });
-//     } finally {
-//       setProcessing(false);
-//     }
-//   };
-
-//   if (loading) return <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center font-black text-[#D4AF37] animate-pulse text-xs uppercase tracking-widest">Accessing Secure Terminal...</div>;
-
-//   return (
-//     <div className="min-h-screen bg-[#F5F5F5] p-4 sm:p-8 font-sans relative pb-20">
-      
-//       {/* MODAL (Same as before) */}
-//       {confirmModal.show && (
-//         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-//           <div className="bg-white rounded-2xl p-6 w-full max-w-[320px] shadow-2xl border-t-4 border-[#D4AF37] animate-in zoom-in duration-200">
-//             <FaExclamationCircle className="mx-auto text-[#D4AF37] mb-3" size={30} />
-//             <h3 className="text-sm font-black text-center text-gray-800 uppercase">Confirm Decision</h3>
-//             <p className="text-[11px] text-center text-gray-500 mt-2 leading-relaxed">
-//               Authorize <span className={confirmModal.type === 'approve' ? 'text-green-600 font-bold' : 'text-red-600 font-bold'}>{confirmModal.type}</span> for {confirmModal.name}?
-//             </p>
-//             <div className="flex gap-2 mt-6">
-//               <button onClick={() => setConfirmModal({ show: false })} className="flex-1 py-2.5 rounded-lg font-black uppercase text-[9px] bg-gray-100 text-gray-400">Cancel</button>
-//               <button onClick={handleAction} disabled={processing} className={`flex-1 py-2.5 rounded-lg font-black uppercase text-[9px] text-white ${confirmModal.type === 'approve' ? 'bg-black' : 'bg-red-600'}`}>
-//                 {processing ? "..." : "Confirm"}
-//               </button>
-//             </div>
-//           </div>
-//         </div>
-//       )}
-
-//       {/* SECTION 1: PENDING REQUESTS */}
-//       <div className="mb-8 border-b border-[#D4AF37]/30 pb-4 flex justify-between items-end">
-//         <div>
-//           <h2 className="text-2xl font-black italic tracking-tight text-gray-800 uppercase">
-//             Approval <span className="text-[#D4AF37]">Center</span>
-//           </h2>
-//           <p className="text-[10px] font-black text-[#B8860B] uppercase tracking-[0.4em]">Awaiting Authorization</p>
-//         </div>
-//         <div className="bg-white px-3 py-1 rounded-full border border-[#D4AF37]/20 text-[9px] font-black text-[#D4AF37] uppercase">
-//           {requests.length} Pending
-//         </div>
-//       </div>
-
-//       <div className="grid grid-cols-1 gap-4 max-w-4xl mb-16">
-//         {requests.length > 0 ? (
-//           requests.map((req) => (
-//             <div key={req._id} className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 border-l-8 border-[#D4AF37]">
-//               <div className="flex-1 w-full">
-//                 <div className="flex items-center gap-2 mb-1">
-//                   <div className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center text-[#D4AF37] border border-gray-100 font-black text-xs">{req.employeeName.charAt(0)}</div>
-//                   <h4 className="font-bold text-sm text-gray-800 uppercase">{req.employeeName}</h4>
-//                   <span className="text-[8px] font-black px-2 py-0.5 rounded-md border border-gray-100 bg-gray-50 text-gray-500 uppercase">{req.type}</span>
-//                 </div>
-//                 <p className="text-[11px] text-gray-500 italic mb-1 pl-10">"{req.reason}"</p>
-//                 <p className="text-[9px] font-bold text-[#D4AF37] uppercase pl-10 tracking-widest">{req.date}</p>
-//               </div>
-//               <div className="flex gap-2 w-full sm:w-auto">
-//                 <button onClick={() => triggerConfirmation(req._id, "reject", req.employeeName)} className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-red-50 text-red-600 text-[9px] font-black uppercase border border-red-100 active:scale-95 transition-all">Reject</button>
-//                 <button onClick={() => triggerConfirmation(req._id, "approve", req.employeeName)} className="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-black text-[#D4AF37] text-[9px] font-black uppercase shadow-lg active:scale-95 transition-all">Approve</button>
-//               </div>
-//             </div>
-//           ))
-//         ) : (
-//           <div className="text-center py-10 bg-white/50 rounded-3xl border-2 border-dashed border-gray-200">
-//             <p className="text-gray-400 font-black uppercase text-[10px] tracking-widest">Queue Empty</p>
-//           </div>
-//         )}
-//       </div>
-
-//       {/* SECTION 2: HISTORY LOGS */}
-//       <div className="max-w-4xl">
-//         <div className="flex items-center gap-3 mb-6">
-//           <FaHistory className="text-gray-400" size={14} />
-//           <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em]">Authorization History</h3>
-//           <div className="h-[1px] flex-1 bg-gray-200"></div>
-//         </div>
-
-//         <div className="space-y-3">
-//           {history.length > 0 ? (
-//             history.map((log) => (
-//               <div key={log._id} className="bg-white/60 backdrop-blur-sm p-4 rounded-xl border border-gray-100 flex items-center justify-between group hover:bg-white transition-all shadow-sm">
-//                 <div className="flex items-center gap-4">
-//                   <div className={`p-2 rounded-lg ${log.status === 'approved' ? 'bg-green-50 text-green-500' : 'bg-red-50 text-red-500'}`}>
-//                     {log.status === 'approved' ? <FaCheckCircle size={14} /> : <FaTimesCircle size={14} />}
-//                   </div>
-//                   <div>
-//                     <p className="text-xs font-black text-gray-700 uppercase tracking-tight">{log.employeeName}</p>
-//                     <p className="text-[9px] font-bold text-gray-400 uppercase">{log.type} • {log.date}</p>
-//                   </div>
-//                 </div>
-//                 <div className="text-right">
-//                   <span className={`text-[8px] font-black uppercase px-2 py-1 rounded-md border ${
-//                     log.status === 'approved' ? 'bg-green-100 text-green-700 border-green-200' : 'bg-red-100 text-red-700 border-red-200'
-//                   }`}>
-//                     {log.status}
-//                   </span>
-//                 </div>
-//               </div>
-//             ))
-//           ) : (
-//             <p className="text-center text-[10px] font-bold text-gray-300 uppercase tracking-widest py-4">No recent activity</p>
-//           )}
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default ApprovalPage;
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-hot-toast";
@@ -181,19 +5,14 @@ import { FaCheck, FaTimes, FaExclamationCircle, FaCalendarAlt, FaUser, FaHistory
 
 const ApprovalPage = () => {
   const [requests, setRequests] = useState([]);
-  const [history, setHistory] = useState([]); 
+  const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
-  
-  const [confirmModal, setConfirmModal] = useState({ show: false, id: null, type: "", name: "" });
-
+  const [confirmModal, setConfirmModal] = useState({ show: false, id: null, type: "", name: "" })
   const token = localStorage.getItem("token");
-
-  // --- HELPER: CHECK IF DATE IS WITHIN LAST 24 HOURS ---
   const isWithin24Hours = (dateString) => {
-    if (!dateString) return true; // If no date, show it by default (for demo/fallback items)
-    
-    // Attempt to parse 'DD/MM/YYYY' or valid ISO strings
+    if (!dateString) return true;
+
     let logDate;
     if (dateString.includes('/')) {
       const [day, month, year] = dateString.split('/');
@@ -201,8 +20,7 @@ const ApprovalPage = () => {
     } else {
       logDate = new Date(dateString);
     }
-    
-    // If parsing fails, don't hide it
+
     if (isNaN(logDate.getTime())) return true;
 
     const now = new Date();
@@ -218,16 +36,15 @@ const ApprovalPage = () => {
       const res = await axios.get("http://localhost:5000/api/attendance/approvals", {
         headers: { Authorization: `Bearer ${token}` }
       });
-      
+
       const allData = res.data;
       setRequests(allData.filter(r => r.status === "pending"));
-      
-      // Separate Processed History AND filter by 24 hours
+
       const processedData = allData.filter(r => r.status !== "pending");
       setHistory(processedData.filter(r => isWithin24Hours(r.updatedAt || r.date)));
 
     } catch (err) {
-      // Demo Fallback Data
+
       setRequests([
         { _id: "1", employeeName: "John Doe", type: "Leave", reason: "Family Emergency", date: "12/04/2026", status: "pending" },
         { _id: "2", employeeName: "Alice Smith", type: "Half Day", reason: "Personal Work", date: "13/04/2026", status: "pending" },
@@ -249,16 +66,15 @@ const ApprovalPage = () => {
     setProcessing(true);
     try {
       const finalStatus = type === "approve" ? "approved" : "rejected";
-      
-      await axios.put(`http://localhost:5000/api/attendance/approve/${id}`, 
-        { status: finalStatus }, 
+
+      await axios.put(`http://localhost:5000/api/attendance/approve/${id}`,
+        { status: finalStatus },
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      // UI UPDATE: Move from requests to history instantly
       const processedItem = requests.find(r => r._id === id);
       if (processedItem) {
-        // Add current date for 24-hour tracking of newly processed items
+
         const newItem = { ...processedItem, status: finalStatus, date: new Date().toLocaleDateString('en-GB') };
         setHistory([newItem, ...history]);
         setRequests(requests.filter(r => r._id !== id));
@@ -267,7 +83,6 @@ const ApprovalPage = () => {
       toast.success(`Request ${type === "approve" ? "Approved" : "Rejected"}!`);
       setConfirmModal({ show: false, id: null, type: "", name: "" });
     } catch (err) {
-      // Demo Fallback Action
       const processedItem = requests.find(r => r._id === id);
       const newItem = { ...processedItem, status: type === "approve" ? "approved" : "rejected", date: new Date().toLocaleDateString('en-GB') };
       setHistory([newItem, ...history]);
@@ -291,7 +106,7 @@ const ApprovalPage = () => {
 
   return (
     <div className="min-h-screen bg-[#F5F5F5] p-4 sm:p-8 font-sans relative pb-20">
-      
+
       {/* MODAL */}
       {confirmModal.show && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
@@ -311,7 +126,6 @@ const ApprovalPage = () => {
         </div>
       )}
 
-      {/* SECTION 1: PENDING REQUESTS */}
       <div className="mb-8 border-b border-[#D4AF37]/30 pb-4 flex justify-between items-end">
         <div>
           <h2 className="text-2xl font-black italic tracking-tight text-gray-800 uppercase">
@@ -361,7 +175,6 @@ const ApprovalPage = () => {
         )}
       </div>
 
-      {/* SECTION 2: HISTORY LOGS (Filtered to 24 Hours) */}
       <div className="max-w-4xl">
         <div className="flex items-center gap-3 mb-6">
           <FaHistory className="text-gray-400" size={14} />
@@ -383,9 +196,8 @@ const ApprovalPage = () => {
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className={`text-[8px] font-black uppercase px-2 py-1 rounded-md border ${
-                    log.status === 'approved' ? 'bg-green-100 text-green-700 border-green-200' : 'bg-red-100 text-red-700 border-red-200'
-                  }`}>
+                  <span className={`text-[8px] font-black uppercase px-2 py-1 rounded-md border ${log.status === 'approved' ? 'bg-green-100 text-green-700 border-green-200' : 'bg-red-100 text-red-700 border-red-200'
+                    }`}>
                     {log.status}
                   </span>
                 </div>
