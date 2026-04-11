@@ -3,29 +3,22 @@ import axios from "axios";
 import { FaBroadcastTower, FaBell, FaInfoCircle, FaSpinner } from "react-icons/fa";
 
 const AlertPage = () => {
-  // State for live alerts
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // --- LIVE API FETCH LOGIC ---
   useEffect(() => {
     const fetchAlerts = async () => {
       try {
         setLoading(true);
         const token = localStorage.getItem("token");
-        
-        // Yahan par aap apni actual API ka link daal dena baad mein
-        // Example: http://localhost:5000/api/alerts ya /api/notices
         const res = await axios.get("http://localhost:5000/api/notices", {
           headers: { Authorization: `Bearer ${token}` }
         });
-        
-        // Agar data array mein hai toh set kar do
+
         setAlerts(res.data || []);
       } catch (error) {
         console.error("Failed to fetch alerts:", error);
-        // Error aane par empty array set kar rahe hain taaki app crash na ho
-        setAlerts([]); 
+        setAlerts([]);
       } finally {
         setLoading(false);
       }
@@ -34,7 +27,6 @@ const AlertPage = () => {
     fetchAlerts();
   }, []);
 
-  // Loading UI (Gold Spinner)
   if (loading) {
     return (
       <div className="min-h-screen bg-[#F5F5F5] flex flex-col items-center justify-center">
@@ -62,8 +54,8 @@ const AlertPage = () => {
         {/* Alerts List */}
         <div className="space-y-6">
           {alerts.map((alert) => (
-            <div 
-              key={alert._id || alert.id} 
+            <div
+              key={alert._id || alert.id}
               className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border-l-8 border-[#D4AF37] hover:shadow-md transition-all relative overflow-hidden group"
             >
               {alert.type === "urgent" && (
@@ -71,37 +63,36 @@ const AlertPage = () => {
                   Urgent Priority
                 </div>
               )}
-              
+
               <div className="flex items-start gap-4">
                 <div className="p-3 bg-gray-50 rounded-xl text-[#D4AF37] shrink-0 mt-1">
                   <FaBroadcastTower size={20} />
                 </div>
-                
+
                 <div className="flex-1 w-full overflow-hidden">
                   <div className="flex justify-between items-center mb-1 pr-16 sm:pr-0">
                     <h4 className="text-lg font-bold text-gray-800 uppercase italic tracking-tight truncate">
                       {alert.title}
                     </h4>
                   </div>
-                  
+
                   <p className="text-gray-600 text-sm font-medium mb-4 leading-relaxed">
                     {alert.message}
                   </p>
 
-                  {/* --- BANNER IMAGE SUPPORT (Agar API mein image URL hai) --- */}
                   {alert.bannerUrl && (
                     <div className="w-full h-48 sm:h-64 mb-5 rounded-xl overflow-hidden border border-gray-100 shadow-inner bg-gray-50">
-                      <img 
-                        src={alert.bannerUrl} 
-                        alt="Announcement Banner" 
+                      <img
+                        src={alert.bannerUrl}
+                        alt="Announcement Banner"
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     </div>
                   )}
-                  
+
                   <div className="flex justify-between items-center pt-4 border-t border-gray-50">
                     <span className="text-[9px] font-black text-[#B8860B] uppercase tracking-widest flex items-center gap-1.5">
-                      <FaBell size={10} className="text-[#D4AF37]" /> 
+                      <FaBell size={10} className="text-[#D4AF37]" />
                       Sent By: <span className="text-gray-700">{alert.postedBy || "Admin"}</span>
                     </span>
                     <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">
@@ -114,7 +105,6 @@ const AlertPage = () => {
           ))}
         </div>
 
-        {/* Empty State (Jab koi alert na ho) */}
         {alerts.length === 0 && (
           <div className="text-center py-20 bg-white rounded-3xl border-2 border-dashed border-gray-200 shadow-sm mt-4">
             <FaInfoCircle className="mx-auto text-gray-300 mb-4" size={40} />

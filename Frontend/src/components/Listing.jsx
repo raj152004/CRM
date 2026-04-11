@@ -31,7 +31,7 @@ const AdminProductProjectForm = () => {
       await axios.post("/api/listings", { category, name });
       alert("Listing added!");
       setName("");
-      fetchListings(); //Refresh after adding
+      fetchListings(); 
     } catch (error) {
       alert("Error adding listing");
     }

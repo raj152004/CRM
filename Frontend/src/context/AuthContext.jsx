@@ -69,68 +69,14 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // const logout = async () => {
-  //   if (user?.role !== "admin") {
-  //     // First, check if report is submitted
-  //     try {
-  //       const checkRes = await fetch("http://localhost:5000/api/report/check", {
-  //         method: "GET",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //           Authorization: `Bearer ${token}`,
-  //         },
-  //       });
-
-  //       const checkData = await checkRes.json();
-
-  //       if (!checkRes.ok || !checkData.hasSubmittedReport) {
-  //         alert("❌ Please submit your daily report before logging out.");
-  //         return;
-  //       }
-
-  //       console.log("📤 Sending mark-out request with token:", token);
-
-  //       // After Report Submission Now mark-out
-  //       const markoutRes = await fetch(
-  //         "http://localhost:5000/api/attendance/mark-out",
-  //         {
-  //           method: "POST",
-  //           headers: {
-  //             "Content-Type": "application/json",
-  //             Authorization: `Bearer ${token}`,
-  //           },
-  //         }
-  //       );
-  //       console.log("📥 Mark-out response status:", markoutRes.status);
-  //       const markoutData = await markoutRes.json();
-  //       console.log("📥 Mark-out response body:", markoutData);
-
-  //       if (!markoutRes.ok) {
-  //         alert(markoutData.message || "❌ Mark-Out failed. Try again.");
-  //         return;
-  //       }
-  //     } catch (error) {
-  //       console.error("Logout/Mark-Out error:", error);
-  //       alert("⚠️ Something went wrong while logging out.");
-  //       return;
-  //     }
-  //   }
-
-  //   // Clear auth if everything succeeded or if admin
-  //   setUser(null);
-  //   setToken(null);
-  //   localStorage.removeItem("user");
-  //   localStorage.removeItem("token");
-  //   localStorage.removeItem("loginTime");
-  // };
-const logout = () => {
-  setUser(null);
-  setToken(null);
-  localStorage.removeItem("user");
-  localStorage.removeItem("token");
-  localStorage.removeItem("loginTime");
-  window.location.href = "/login";
-};
+  const logout = () => {
+    setUser(null);
+    setToken(null);
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+    localStorage.removeItem("loginTime");
+    window.location.href = "/login";
+  };
   return (
     <AuthContext.Provider value={{ user, token, login, logout, setUser }}>
       {children}
