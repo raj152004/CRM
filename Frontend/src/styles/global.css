@@ -1,0 +1,49 @@
+Simple modern reset
+* { margin: 0; box-sizing: border-box; }
+body {
+  font-family: system-ui, sans-serif;
+  background: #f5f7fb;
+  color: #222;
+}
+
+/* Theme variables */
+:root {
+  --primary: #2563ff;
+  --primary-hover: #1d4ed8;
+  --danger: #dc2626;
+  --border-radius: 6px;
+}
+
+.auth-container {
+  max-width: 400px;
+  margin: 10vh auto;
+  background: #fff;
+  padding: 2rem;
+  border-radius: var(--border-radius);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.auth-container h1 { margin-bottom: 1rem; }
+
+.auth-container input {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.8rem;
+  border: 1px solid #dadce0;
+  border-radius: var(--border-radius);
+}
+
+.auth-container button {
+  width: 100%;
+  padding: 0.7rem 0;
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+}
+
+.auth-container button:hover { background: var(--primary-hover); }
+
+.error { color: var(--danger); margin-bottom: 0.8rem; }
