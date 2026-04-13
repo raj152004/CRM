@@ -12,10 +12,11 @@ exports.getAllTasks = async (req, res) => {
 
 // Admin - Create new task
 exports.createTask = async (req, res) => {
-  const { title, description, assignedTo, dueDate, status } = req.body;
+  const { title, description, assignedTo, dueDate, status,projectName } = req.body;
   try {
     const task = await Task.create({
       title,
+      projectName,
       description,
       assignedTo,
       dueDate,
