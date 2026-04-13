@@ -29,3 +29,10 @@ const employeeSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 module.exports = mongoose.model("Employee", employeeSchema);
+
+// const [empRes, taskRes, recentTaskRes, perfRes] = await Promise.all([
+//           axios.get("/employees/count", { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: { count: 0 } })),
+//           axios.get("/tasks/count", { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: { count: 0 } })),
+//           axios.get("/tasks/recent", { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: [] })),
+//           axios.get("/employees/performance", { headers: { Authorization: `Bearer ${token}` } }).catch(() => ({ data: { performance: [] } }))
+//         ]);

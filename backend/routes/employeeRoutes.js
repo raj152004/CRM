@@ -30,7 +30,7 @@ router.get("/sales-employees", authMiddleware, async (req, res) => {
 });
 // Employee
 router.post("/raise",  authMiddleware, raiseTicket);
-router.get("/my",  authMiddleware, getMyTickets);
+// router.get("/my",  authMiddleware, getMyTickets);
 
 
 

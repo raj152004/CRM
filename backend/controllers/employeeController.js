@@ -123,25 +123,7 @@ exports.raiseTicket = async (req, res) => {
   }
 };
 
-exports.getMyTickets = async (req, res) => {
-  try {
-    const employee = await Employee.findById(req.user.id);
 
-    res.json(employee.tickets);
-  } catch (err) {
-    res.status(500).json({ msg: err.message });
-  }
-};
-
-// exports.getAllTickets = async (req, res) => {
-//   try {
-//     const employees = await Employee.find().select("name email tickets");
-
-//     res.json(employees);
-//   } catch (err) {
-//     res.status(500).json({ msg: err.message });
-//   }
-// };
 
 // exports.updateTicketStatus = async (req, res) => {
 //   try {

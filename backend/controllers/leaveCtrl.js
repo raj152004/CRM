@@ -65,3 +65,28 @@ exports.applyHalfDay = async (req, res) => {
   }
 };
 
+exports.updateTicketStatus = async (req, res) => {
+  try {
+    const { empId, ticketId } = req.params;
+    const { status } = req.body;
+
+    const employee = await Employee.findById(empId);
+   
+    const ticket = employee.tickets.id(ticketId);
+
+    if (!ticket) {
+      return res.status(404).json({ msg: "Ticket not found" });
+    }
+
+    ticket.status = status;
+
+    await employee.save();
+
+    res.json({
+      msg: "Status updated",
+      ticket,
+    });
+  } catch (err) {
+    res.status(500).json({ msg: err.message });
+  }
+};
