@@ -37,7 +37,7 @@ export const AuthProvider = ({ children }) => {
         if (data.user.role !== "admin") {
           try {
             const attendanceRes = await fetch(
-              "http://localhost:5000/api/attendance/mark-in",
+              "http://localhost:5000/api/attendance/punch-in",
               {
                 method: "POST",
                 headers: {

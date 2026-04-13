@@ -9,10 +9,10 @@ const Attendance = () => {
   const [error, setError] = useState("");
   const [summary, setSummary] = useState({});
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
-  const getStatus = (loginTime, logoutTime) => {
-    if (!loginTime || !logoutTime) return "Absent";
-    const [inHour, inMin] = loginTime.split(":").map(Number);
-    const [outHour, outMin] = logoutTime.split(":").map(Number);
+  const getStatus = (punchInTime, punchOutTime) => {
+    if (!punchInTime || !punchOutTime) return "Absent";
+    const [inHour, inMin] = punchInTime.split(":").map(Number);
+    const [outHour, outMin] = punchOutTime.split(":").map(Number);
     const inDate = new Date(0, 0, 0, inHour, inMin);
     const outDate = new Date(0, 0, 0, outHour, outMin);
     const diffMs = outDate - inDate;
@@ -50,7 +50,7 @@ const Attendance = () => {
             absent: 0,
           };
         }
-        const label = getStatus(record.loginTime, record.logoutTime);
+        const label = getStatus(record.punchInTime, record.punchOutTime);
         if (label === "Present") temp[key].present += 1;
         else if (label === "Half Day") temp[key].halfDay += 1;
         else temp[key].absent += 1;
@@ -83,9 +83,9 @@ const Attendance = () => {
       Name: record.name,
       Email: record.email,
       Date: record.date,
-      "Login Time": formatTime(record.loginTime),
-      "Logout Time": formatTime(record.logoutTime),
-      Status: getStatus(record.loginTime, record.logoutTime),
+      "Punch In Time": formatTime(record.punchInTime),
+      "Punch Out Time": formatTime(record.punchOutTime),
+      Status: getStatus(record.punchInTime, record.punchOutTime),
     }));
     const worksheet = XLSX.utils.json_to_sheet(worksheetData);
     const workbook = XLSX.utils.book_new();
@@ -188,7 +188,7 @@ const Attendance = () => {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {filteredAttendance.map((record) => {
-                  const status = getStatus(record.loginTime, record.logoutTime);
+                  const status = getStatus(record.punchInTime, record.punchOutTime);
                   const statusStyles = {
                     Present: "bg-green-100 text-green-700 border-green-200",
                     "Half Day": "bg-orange-100 text-orange-700 border-orange-200",
@@ -201,8 +201,8 @@ const Attendance = () => {
                         <p className="text-[9px] text-gray-400 font-mono tracking-tighter">{record.email}</p>
                       </td>
                       <td className="p-4 text-xs font-bold text-gray-600">{record.date}</td>
-                      <td className="p-4 text-center text-[11px] font-mono">{formatTime(record.loginTime)}</td>
-                      <td className="p-4 text-center text-[11px] font-mono">{formatTime(record.logoutTime)}</td>
+                      <td className="p-4 text-center text-[11px] font-mono">{formatTime(record.punchInTime)}</td>
+                      <td className="p-4 text-center text-[11px] font-mono">{formatTime(record.punchOutTime)}</td>
                       <td className="p-4 text-center font-black text-gray-800 text-xs">
                         {record.hoursWorked || "-"}
                       </td>

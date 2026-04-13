@@ -299,6 +299,7 @@ exports.punchIn = async (req, res) => {
   }
 };
 
+
 exports.punchOut = async (req, res) => {
   const employeeId = req.user.id;
   const date = moment().format("YYYY-MM-DD");
