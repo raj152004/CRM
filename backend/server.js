@@ -115,7 +115,7 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/listings", listingRoutes);
 app.use("/api/leave",leaveRoutes);
 app.use("/api/hr",hrRoutes);
-app.use("/api/project",projectRoutes)
+app.use("/api/projects",projectRoutes)
 
 
 
