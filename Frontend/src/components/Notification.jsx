@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { FaBell } from "react-icons/fa";
-import "./NotificationDropdown.css"; // optional for styling
+import "./NotificationDropdown.css";
 
 const NotificationDropdown = ({ userId }) => {
   const [notifications, setNotifications] = useState([]);
@@ -19,7 +19,7 @@ const NotificationDropdown = ({ userId }) => {
   const markAsRead = async (id) => {
     try {
       await axios.put(`/api/notifications/mark-read/${id}`);
-      fetchNotifications(); // refresh
+      fetchNotifications();
     } catch (err) {
       console.error("Error marking as read", err);
     }
