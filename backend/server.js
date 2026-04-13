@@ -90,6 +90,7 @@ const notificationRoutes = require("./routes/notificationRoutes");
 const listingRoutes = require("./routes/listingRoutes");
 const leaveRoutes = require("./routes/leaveRoutes");
 const documentRoutes =require("./routes/DocumentRoutes")
+const hrRoutes=require("./routes/hrRoutes")
 
 
 
@@ -111,7 +112,10 @@ app.use('/api/reports', reportRoutes);
 app.use("/api", SalesRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/listings", listingRoutes);
-app.use("/api/leave",leaveRoutes)
+app.use("/api/leave",leaveRoutes);
+app.use("/api/hr",hrRoutes);
+
+
 
 
 
