@@ -18,4 +18,6 @@ router.get("/All/Tickets", protect, roleMiddleware("HR"), hrController.getAllTic
 
 router.put("/employees/:empId/tickets/:ticketId", protect, roleMiddleware("HR"), hrController.updateTicketStatus);
 
+
+
 module.exports = router;
