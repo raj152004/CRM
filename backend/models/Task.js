@@ -2,13 +2,15 @@ const mongoose = require("mongoose");
 
 const taskSchema = new mongoose.Schema(
   {
-    projectName: { 
-    type: String, 
-    default: "General Project" 
-  },
+    
     title: { type: String, required: true },
     description: { type: String },
     assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: "Employee", required: true },
+    project: {   // 🔥 CHANGE HERE
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Project",
+    required: true,
+  },
     status: {
       type: String,
       enum: ["pending", "completed", "delayed"],
