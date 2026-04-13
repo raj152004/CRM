@@ -246,6 +246,7 @@
 
 const Attendance = require("../models/Attendance");
 const Employee = require("../models/Employee");
+const Report=require("../models/reportModel")
 const moment = require("moment");
 
 exports.punchIn = async (req, res) => {
@@ -451,4 +452,47 @@ exports.updateLateStatus = async (req, res) => {
     msg: `Late ${status}`,
     attendance,
   });
+};
+// ✅ LOGOUT VALIDATION: Check if user is allowed to logout
+exports.checkLogoutStatus = async (req, res) => {
+  try {
+    const employeeId = req.user.id;
+    const date = moment().format("YYYY-MM-DD");
+
+    // 1. Attendance Check: Aaj ka punch-out time hai ya nahi?
+    const attendance = await Attendance.findOne({ employee: employeeId, date });
+    const isPunchedOut = attendance && attendance.punchOutTime;
+
+    // 2. Report Check: Aaj ki koi report submit hui hai ya nahi?
+    const report = await Report.findOne({ employeeId, date });
+    const isReportSubmitted = !!report;
+
+    // Result return karna
+    if (!isPunchedOut && !isReportSubmitted) {
+      return res.json({ 
+        canLogout: false, 
+        message: "Pehle Punch Out karein aur Daily Report submit karein tabhi logout hoga." 
+      });
+    }
+
+    if (!isPunchedOut) {
+      return res.json({ 
+        canLogout: false, 
+        message: "Aapne Punch Out nahi kiya hai. Logout block hai." 
+      });
+    }
+
+    if (!isReportSubmitted) {
+      return res.json({ 
+        canLogout: false, 
+        message: "Daily Work Report submit karna zaroori hai logout se pehle." 
+      });
+    }
+
+    // Sab check pass ho gaye
+    res.json({ canLogout: true });
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 };
