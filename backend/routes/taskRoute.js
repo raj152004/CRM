@@ -21,6 +21,9 @@ router.get("/my", protect, taskController.getTasksByEmployee);
 
 // Employee: Update task status
 router.put("/:taskId/status", protect, taskController.updateTaskStatus);
+router.get("/project-employees", protect, taskController.getProjectWiseEmployees);
+
+
 
 // routes/taskRoutes.js
 router.get('/count', async (req, res) => {

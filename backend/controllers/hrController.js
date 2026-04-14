@@ -113,3 +113,49 @@ exports.updateTicketStatus = async (req, res) => {
     res.status(500).json({ msg: err.message });
   }
 };
+
+
+// controllers/noticeController.js
+const Notice = require("../models/Notice");
+
+// ✅ HR → Create Notice
+exports.createNotice = async (req, res) => {
+  try {
+    if (req.user.role !== "HR") {
+      return res.status(403).json({ message: "Only HR can create notice" });
+    }
+
+    const { title, message } = req.body;
+
+    const notice = new Notice({
+      title,
+      message,
+      createdBy: req.user.id,
+    });
+
+    await notice.save();
+
+    res.status(201).json({
+      message: "Notice created successfully",
+      notice,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// ✅ Employee → Get All Notices
+exports.getAllNotices = async (req, res) => {
+  try {
+    const notices = await Notice.find()
+      .populate("createdBy", "name email")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      count: notices.length,
+      notices,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
