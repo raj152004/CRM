@@ -453,6 +453,7 @@ exports.updateLateStatus = async (req, res) => {
     attendance,
   });
 };
+
 // ✅ LOGOUT VALIDATION: Check if user is allowed to logout
 exports.checkLogoutStatus = async (req, res) => {
   try {

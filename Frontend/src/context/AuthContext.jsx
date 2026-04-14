@@ -87,7 +87,7 @@
 // export const useAuth = () => useContext(AuthContext);
 
 import React, { createContext, useContext, useEffect, useState } from "react";
-import toast from "react-hot-toast"; // Toast notification ke liye
+import toast from "react-hot-toast"; 
 
 export const AuthContext = createContext();
 
@@ -119,7 +119,8 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem("token", data.token);
         localStorage.setItem("loginTime", Date.now());
 
-        if (data.user.role !== "admin") {
+        // ✅ AUTO PUNCH-IN: Sirf Employee ke liye (HR aur Admin bypass)
+        if (data.user.role === "employee") {
           try {
             await fetch("http://localhost:5000/api/attendance/punch-in", {
               method: "POST",
@@ -129,7 +130,7 @@ export const AuthProvider = ({ children }) => {
               },
             });
           } catch (err) {
-            console.error("Mark-in error:", err);
+            console.error("Auto Mark-in error:", err);
           }
         }
         return true;
@@ -144,47 +145,46 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // ✅ LOGOUT VALIDATION LOGIC ADDED HERE
+  // ✅ LOGOUT VALIDATION
   const logout = async () => {
-    // Admin ko bina kisi check ke logout hone do
-    if (user?.role === "admin") {
+    // ✅ BYPASS: Admin aur HR ko bina check ke logout hone do
+    if (user?.role === "admin" || user?.role === "HR") {
       performActualLogout();
       return;
     }
 
+    // ✅ CHECK: Sirf Employee ke liye backend verification chalega
     try {
-      // 1. Backend se pucho ki kya Punch-out aur Report ho gayi hai?
-      const res = await fetch("http://localhost:5000/api/attendance/check-logout-status", {
+      const res = await fetch("http://localhost:5000/api/attendance/checkLogoutStatus", {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
 
+      // API check agar fails (404/500), safely logout the user
+      if (!res.ok) {
+        performActualLogout();
+        return;
+      }
+
       const data = await res.json();
 
-      if (res.ok) {
-        if (data.canLogout) {
-          // Sab kaam ho gaya hai, logout karo
-          performActualLogout();
-        } else {
-          // Kaam baki hai, error dikhao aur logout roko
-          toast.error(data.message || "Please complete Punch-out and Daily Report first!", {
-            duration: 5000,
-            style: { border: '1px solid #D4AF37', padding: '16px', color: '#333' },
-          });
-        }
+      if (data.canLogout) {
+        performActualLogout();
       } else {
-        toast.error("Logout check failed. Try again.");
+        toast.error(data.message || "Complete your tasks before leaving!", {
+          duration: 5000,
+          style: { border: '1px solid #D4AF37', padding: '16px', color: '#333' },
+        });
       }
     } catch (err) {
       console.error("Logout verification error:", err);
-      // Agar server down hai toh safety ke liye logout karne de sakte hain ya error dikha sakte hain
-      toast.error("Server connection lost.");
+      // Connection error hone par bhi logout kar do
+      performActualLogout();
     }
   };
 
-  // ✅ Actual Logout Action
   const performActualLogout = () => {
     setUser(null);
     setToken(null);
