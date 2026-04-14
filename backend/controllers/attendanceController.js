@@ -454,46 +454,48 @@ exports.updateLateStatus = async (req, res) => {
   });
 };
 
-// ✅ LOGOUT VALIDATION: Check if user is allowed to logout
+// ✅ PERFECT LOGOUT VALIDATION
 exports.checkLogoutStatus = async (req, res) => {
   try {
     const employeeId = req.user.id;
-    const date = moment().format("YYYY-MM-DD");
+    // Aapke schema ke hisaab se date string format (YYYY-MM-DD)
+    const dateString = moment().format("YYYY-MM-DD"); 
 
-    // 1. Attendance Check: Aaj ka punch-out time hai ya nahi?
-    const attendance = await Attendance.findOne({ employee: employeeId, date });
-    const isPunchedOut = attendance && attendance.punchOutTime;
+    // 1. PUNCH OUT CHECK (Isme field ka naam 'employee' hai)
+    const attendance = await Attendance.findOne({ employee: employeeId, date: dateString });
+    const isPunchedOut = attendance ? !!attendance.punchOutTime : false;
 
-    // 2. Report Check: Aaj ki koi report submit hui hai ya nahi?
-    const report = await Report.findOne({ employeeId, date });
+    // 2. REPORT CHECK (🔥 YAHAN GALTI THI: Field ka naam 'user' hai, 'employee' nahi)
+    const report = await Report.findOne({ user: employeeId, date: dateString });
     const isReportSubmitted = !!report;
 
-    // Result return karna
+    // --- Faisla (Decision) ---
     if (!isPunchedOut && !isReportSubmitted) {
       return res.json({ 
         canLogout: false, 
-        message: "Pehle Punch Out karein aur Daily Report submit karein tabhi logout hoga." 
+        message: "Please Punch Out and submit your Daily Report before leaving." 
       });
     }
 
     if (!isPunchedOut) {
       return res.json({ 
         canLogout: false, 
-        message: "Aapne Punch Out nahi kiya hai. Logout block hai." 
+        message: "You haven't Punched Out yet. Please Punch Out first." 
       });
     }
 
     if (!isReportSubmitted) {
       return res.json({ 
         canLogout: false, 
-        message: "Daily Work Report submit karna zaroori hai logout se pehle." 
+        message: "Your Daily Work Report is missing. Please submit it." 
       });
     }
 
-    // Sab check pass ho gaye
+    // Sab theek hai, Logout Allow karo!
     res.json({ canLogout: true });
 
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error("Logout Validation Error:", err);
+    res.status(500).json({ error: "Server error during logout check." });
   }
 };

@@ -59,7 +59,9 @@ const SalesLeadList = () => {
       };
 
       await axios.post("/api/sales-updates", payload);
-      toast.success("Saved successfully");
+      toast.success("Saved successfully", {
+        style: { border: '1px solid #D4AF37', color: '#333' }
+      });
 
       const updated = [...savedLeads, leadId];
       setSavedLeads(updated);
@@ -84,8 +86,8 @@ const SalesLeadList = () => {
   });
 
   const handleOpenModal = (lead) => {
-    setSelectedLead(lead); // used in description or display
-    setShowModal(true); // show popup component
+    setSelectedLead(lead); 
+    setModalOpen(true); 
   };
 
   useEffect(() => {
@@ -93,17 +95,13 @@ const SalesLeadList = () => {
       try {
         const token = localStorage.getItem("token");
 
-        const [leadsRes, productsRes, projectsRes] = await Promise.all([
+        const [leadsRes] = await Promise.all([
           axios.get("/api/lead/", {
             headers: { Authorization: `Bearer ${token}` },
           }),
-          // axios.get("/api/listing/products"),
-          // axios.get("/api/listing/projects"),
         ]);
 
         setLeads(leadsRes.data);
-        // setProducts(productsRes.data);
-        // setProjects(projectsRes.data);
       } catch (error) {
         console.error("Error fetching data:", error);
       }
@@ -120,132 +118,163 @@ const SalesLeadList = () => {
   };
 
   return (
-    <div className="container">
-      <h2>Sales Leads</h2>
-      <input
-        type="text"
-        placeholder="Search leads..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        style={{ padding: "5px", width: "300px", marginBottom: "10px" }}
-      />
-      <table className="lead-table">
-        <thead>
-          <tr>
-            <th>RO Code</th>
-            <th>Name</th>
-            <th>Contact</th>
-            <th>Address</th>
-            <th>State</th>
-            <th>Date</th>
-            <th>Status</th>
-            <th>Call</th>
-            <th>Listing</th>
-            <th>Description</th>
-            <th>Save</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filteredLeads.map((lead) => (
-            <tr
-              key={lead._id}
-              style={{
-                backgroundColor: isToday(new Date(lead.createdAt))
-                  ? "#f0f8ff"
-                  : "white",
-              }}
-            >
-              <td>{lead.roCode}</td>
-              <td>{lead.name}</td>
-              <td>{lead.contact}</td>
-              <td>{lead.address}</td>
-              <td>{lead.state}</td>
-              <td>
-                {isToday(new Date(lead.createdAt)) && (
-                  <span className="new-badge">New</span>
-                )}
-                {new Date(lead.createdAt).toLocaleDateString("en-IN")}
-              </td>
+    <div className="min-h-screen bg-[#F5F5F5] p-4 md:p-8 font-sans">
+      <div className="max-w-[1400px] mx-auto">
+        
+        {/* HEADER SECTION */}
+        <div className="mb-8 border-b-2 border-[#D4AF37] pb-4 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+          <div>
+            <h2 className="text-3xl font-black text-gray-800 uppercase italic">
+              Sales <span className="text-[#D4AF37]">Leads</span>
+            </h2>
+            <p className="text-[10px] font-black text-[#B8860B] uppercase tracking-[0.4em]">
+              Executive Outreach Portal
+            </p>
+          </div>
+          <div className="relative w-full md:w-80">
+            <input
+              type="text"
+              placeholder="Search by Name or RO Code..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full p-3 rounded-xl border-2 border-gray-200 focus:border-[#D4AF37] outline-none text-sm font-medium bg-white shadow-sm transition-all"
+            />
+          </div>
+        </div>
 
-              <td>
-                <select
-                  value={statuses[lead._id] || ""}
-                  onChange={(e) => handleStatusChange(lead._id, e.target.value)}
+        {/* TABLE SECTION */}
+        <div className="overflow-x-auto rounded-xl shadow-xl border border-[#D4AF37]/20 bg-white">
+          <table className="w-full text-left border-collapse min-w-max">
+            <thead>
+              <tr className="bg-black text-[#D4AF37]">
+                <th className="p-4 uppercase text-[10px] font-black tracking-widest">RO Code</th>
+                <th className="p-4 uppercase text-[10px] font-black tracking-widest">Name</th>
+                <th className="p-4 uppercase text-[10px] font-black tracking-widest">Contact</th>
+                <th className="p-4 uppercase text-[10px] font-black tracking-widest">Location</th>
+                <th className="p-4 uppercase text-[10px] font-black tracking-widest">Date</th>
+                <th className="p-4 uppercase text-[10px] font-black tracking-widest">Status</th>
+                <th className="p-4 uppercase text-[10px] font-black tracking-widest text-center">Action</th>
+                <th className="p-4 uppercase text-[10px] font-black tracking-widest text-center">Listing</th>
+                <th className="p-4 uppercase text-[10px] font-black tracking-widest">Log Requirement</th>
+                <th className="p-4 uppercase text-[10px] font-black tracking-widest text-center">Update</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {filteredLeads.map((lead) => (
+                <tr
+                  key={lead._id}
+                  className={`transition-colors ${
+                    isToday(new Date(lead.createdAt)) ? "bg-[#FDFBF5]" : "bg-white hover:bg-gray-50"
+                  }`}
                 >
-                  <option value="">-- Select --</option>
-                  <option value="Follow-Up">Follow-Up</option>
-                  <option value="Pending">Pending</option>
-                  <option value="Not Interested">Not Interested</option>
-                  <option value="Completed">Complete</option>
-                </select>
-              </td>
+                  <td className="p-3 text-xs font-bold text-gray-800">{lead.roCode}</td>
+                  <td className="p-3 text-xs font-black text-gray-800 uppercase">{lead.name}</td>
+                  <td className="p-3 text-xs font-mono text-gray-600">{lead.contact}</td>
+                  <td className="p-3 text-xs text-gray-600">
+                    <span className="block truncate max-w-[120px]" title={lead.address}>{lead.address}</span>
+                    <span className="text-[9px] font-black uppercase text-[#D4AF37]">{lead.state}</span>
+                  </td>
+                  <td className="p-3 text-xs font-medium text-gray-500">
+                    {isToday(new Date(lead.createdAt)) && (
+                      <span className="inline-block mb-1 bg-[#D4AF37] text-white text-[8px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest">
+                        New
+                      </span>
+                    )}
+                    <br />
+                    {new Date(lead.createdAt).toLocaleDateString("en-IN")}
+                  </td>
 
-              <td>
-                <a href={`tel:${lead.contact}`} style={{ color: "blue" }}>
-                  📞 Call
-                </a>
-              </td>
+                  <td className="p-3">
+                    <select
+                      value={statuses[lead._id] || ""}
+                      onChange={(e) => handleStatusChange(lead._id, e.target.value)}
+                      className="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-xs font-bold focus:border-[#D4AF37] outline-none text-gray-700 cursor-pointer"
+                    >
+                      <option value="">-- Select --</option>
+                      <option value="Follow-Up">Follow-Up</option>
+                      <option value="Pending">Pending</option>
+                      <option value="Not Interested">Not Interested</option>
+                      <option value="Completed">Complete</option>
+                    </select>
+                  </td>
 
-              <td>
-                <button
-                  onClick={() => {
-                    setSelectedLead(lead);
-                    setModalOpen(true);
-                  }}
-                  className="bg-purple-600 text-white px-2 py-1 rounded"
-                >
-                  Click Me
-                </button>
-              </td>
+                  <td className="p-3 text-center">
+                    <a 
+                      href={`tel:${lead.contact}`} 
+                      className="inline-flex items-center justify-center bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white h-8 w-8 rounded-full transition-colors"
+                      title="Call Lead"
+                    >
+                      📞
+                    </a>
+                  </td>
 
-              <td>
-                <textarea
-                  rows="2"
-                  cols="25"
-                  placeholder="Enter requirement..."
-                  value={descriptions[lead._id] || ""}
-                  onChange={(e) =>
-                    handleDescriptionChange(lead._id, e.target.value)
-                  }
-                />
-              </td>
+                  <td className="p-3 text-center">
+                    <button
+                      onClick={() => handleOpenModal(lead)}
+                      className="bg-black text-[#D4AF37] hover:bg-gray-900 border border-[#D4AF37]/50 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all shadow-md active:scale-95 whitespace-nowrap"
+                    >
+                      View List
+                    </button>
+                  </td>
 
-              <td>
-                {savedLeads.includes(lead._id) ? (
-                  <span
-                    style={{
-                      fontWeight: "bold",
-                      color:
-                        lead.status === "Completed"
-                          ? "green"
-                          : lead.status === "Not Interested"
-                          ? "red"
-                          : lead.status === "Follow-Up"
-                          ? "orange"
-                          : "blue", // For pending or default
-                    }}
-                  >
-                    {statuses[lead._id] || "Saved"}
-                  </span>
-                ) : (
-                  <button onClick={() => handleSaveDescription(lead._id)}>
-                    Save
-                  </button>
-                )}
+                  <td className="p-3">
+                    <textarea
+                      rows="2"
+                      placeholder="Add remarks..."
+                      value={descriptions[lead._id] || ""}
+                      onChange={(e) => handleDescriptionChange(lead._id, e.target.value)}
+                      className="w-full min-w-[180px] text-xs p-2 bg-gray-50 border border-gray-200 rounded-lg focus:border-[#D4AF37] outline-none resize-none transition-all placeholder:text-gray-400"
+                    />
+                  </td>
 
-                {console.log("saved", savedLeads)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                  <td className="p-3 text-center">
+                    {savedLeads.includes(lead._id) ? (
+                      <span
+                        className="text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded border bg-gray-50 block whitespace-nowrap"
+                        style={{
+                          borderColor:
+                            lead.status === "Completed" ? "#22c55e"
+                              : lead.status === "Not Interested" ? "#ef4444"
+                              : lead.status === "Follow-Up" ? "#f97316"
+                              : "#3b82f6",
+                          color:
+                            lead.status === "Completed" ? "#16a34a"
+                              : lead.status === "Not Interested" ? "#dc2626"
+                              : lead.status === "Follow-Up" ? "#ea580c"
+                              : "#2563eb",
+                        }}
+                      >
+                        {statuses[lead._id] || "Saved"}
+                      </span>
+                    ) : (
+                      <button 
+                        onClick={() => handleSaveDescription(lead._id)}
+                        className="bg-[#D4AF37] text-white hover:bg-[#AA8C2C] px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all shadow-md active:scale-95"
+                      >
+                        Save
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          
+          {filteredLeads.length === 0 && (
+            <div className="p-10 text-center text-gray-400 italic text-sm font-medium">
+              No leads found matching your search.
+            </div>
+          )}
+        </div>
 
-      <Listings
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        selectedLead={selectedLead}
-        appendToDescription={appendToDescription}
-      />
+        {/* MODAL */}
+        <Listings
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          selectedLead={selectedLead}
+          appendToDescription={appendToDescription}
+        />
+      </div>
     </div>
   );
 };
