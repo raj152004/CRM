@@ -37,3 +37,53 @@ exports.createProject = async (req, res) => {
     res.status(500).json({ msg: "Project save karne mein galti hui", error: err.message });
   }
 };
+
+exports.getAllTasks = async (req, res) => {
+  try {
+    const tasks = await Task.find()
+      .populate("assignedTo", "name email")
+      .populate("project", "name title");  // 🔥 project details
+
+    res.json(tasks);
+  } catch (err) {
+    res.status(500).json({ message: "Error getting tasks", error: err.message });
+  }
+};
+
+exports.getProjectWiseEmployees = async (req, res) => {
+  try {
+    const data = await Task.aggregate([
+      {
+        $lookup: {
+          from: "employees",
+          localField: "assignedTo",
+          foreignField: "_id",
+          as: "employee",
+        },
+      },
+      {
+        $lookup: {
+          from: "projects",
+          localField: "project",
+          foreignField: "_id",
+          as: "project",
+        },
+      },
+      { $unwind: "$employee" },
+      { $unwind: "$project" },
+
+      {
+        $group: {
+          _id: "$project.name",
+          employees: {
+            $addToSet: "$employee.name",
+          },
+        },
+      },
+    ]);
+
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ message: "Error", error: err.message });
+  }
+};
