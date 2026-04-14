@@ -34,7 +34,7 @@ const leadSchema = new Schema(
       default: 'manual',
     },
     excelFileName: {
-      type: String, // filename or path of uploaded Excel file
+      type: String, 
     },
      description: String,
   },

@@ -287,6 +287,7 @@
 // };
 
 // export default AdminTasksPage;
+
 import React, { useState, useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
 import axios from "axios";
@@ -342,16 +343,24 @@ const AdminTasksPage = () => {
     }
   };
 
-  const fetchTasks = async () => {
+ const fetchTasks = async () => {
     try {
       setLoadingTasks(true);
       const res = await fetch("http://localhost:5000/api/tasks", {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
-      setTasks(data);
+      
+      // ✅ BULLETPROOF CHECK: Agar data sach mein array hai, tabhi state mein daalo
+      if (Array.isArray(data)) {
+        setTasks(data);
+      } else {
+        console.error("Backend sent an error instead of an array:", data);
+        setTasks([]); // White screen se bachane ke liye khali array daal do
+      }
     } catch (err) {
       toast.error("Failed to load tasks");
+      setTasks([]); // Yahan bhi safety
     } finally {
       setLoadingTasks(false);
     }
@@ -418,7 +427,7 @@ const AdminTasksPage = () => {
       setProjects([...projects, res.data.project]);
       
       // Auto select the new project in the dropdown
-      setFormData(prev => ({ ...prev, projectName: res.data.project.name }));
+      setFormData(prev => ({ ...prev, projectName: res.data.project._id }));
       
       // Close modal & reset
       setIsProjectModalOpen(false);
@@ -442,7 +451,7 @@ const AdminTasksPage = () => {
       data.append("status", formData.status);
       if (selectedFile) data.append("excelFile", selectedFile);
 
-      const res = await axios.post("http://localhost:5000/api/tasks/upload-with-task", data, {
+      const res = await axios.post("http://localhost:5000/api/tasks", data, {
         headers: {
           "Content-Type": "multipart/form-data",
           Authorization: `Bearer ${token}`,
@@ -531,7 +540,7 @@ const AdminTasksPage = () => {
                 >
                   <option value="" disabled>Choose a Project</option>
                   {projects.map(proj => (
-                    <option key={proj._id} value={proj.name}>{proj.name}</option>
+                    <option key={proj._id} value={proj._id}>{proj.name}</option>
                   ))}
                 </select>
                 <button
@@ -581,7 +590,7 @@ const AdminTasksPage = () => {
 
             <div className="flex items-end md:col-span-2 lg:col-span-3">
               <button type="submit" disabled={loadingSubmit} className="w-full lg:w-auto px-10 bg-black text-[#D4AF37] font-black uppercase tracking-widest text-[10px] py-4 rounded-xl hover:bg-gray-900 transition-all active:scale-95 shadow-lg shadow-black/10 flex justify-center items-center">
-                {loadingSubmit ? <FaSpinner className="animate-spin mr-2" /> : ""} {loadingSubmit ? "Processing..." : "Create Task & Assign"}
+                {loadingSubmit ? <FaSpinner className="animate-spin mr-2" /> : ""} {loadingSubmit ? "Processing..." : "SEND"}
               </button>
             </div>
           </form>
@@ -591,7 +600,7 @@ const AdminTasksPage = () => {
         <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="p-6 border-b border-gray-50 flex justify-between items-center">
             <h4 className="text-sm font-black uppercase tracking-widest text-gray-400 flex items-center gap-2">
-              <span className="w-2 h-2 bg-blue-500 rounded-full"></span> Live Task Inventory
+              <span className="w-2 h-2 bg-blue-500 rounded-full"></span> Live Task
             </h4>
           </div>
 

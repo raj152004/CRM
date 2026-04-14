@@ -1,31 +1,56 @@
 const Task = require("../models/Task");
 
 // Admin - Get all tasks
+// Admin - Get all tasks
 exports.getAllTasks = async (req, res) => {
   try {
-    const tasks = await Task.find().populate("assignedTo", "name email").populate("projectName", "name title");;
+    // 🔴 THE FIX: Humne .populate("projectName") yahan se hata diya hai taaki crash na ho
+    const tasks = await Task.find().populate("assignedTo", "name email").sort({ createdAt: -1 });
     res.json(tasks);
   } catch (err) {
+    console.error("Fetch Tasks Error:", err);
     res.status(500).json({ message: "Error getting tasks", error: err.message });
   }
 };
 
 // Admin - Create new task
+// exports.createTask = async (req, res) => {
+//   const { title, description, assignedTo, dueDate, status,projectName } = req.body;
+//   try {
+//     const task = await Task.create({
+//       title,
+//       projectName,
+//       description,
+//       assignedTo,
+//       dueDate,
+//       status,
+//       excelFile: req.file?.path?.replace(/\\/g, "/") || null, // Save uploaded file path
+//     });
+
+//     res.status(201).json({ message: "Task created", task });
+//   } catch (err) {
+//     res.status(500).json({ message: "Error creating task", error: err.message });
+//   }
+// };
+
+// ✅ UPDATED CREATE TASK
 exports.createTask = async (req, res) => {
-  const { title, description, assignedTo, dueDate, status,projectName } = req.body;
+  const { title, description, assignedTo, dueDate, status, projectName } = req.body;
+  
   try {
     const task = await Task.create({
       title,
-      projectName,
-      description,
+      projectName, // Ab yahan text ki jagah ID aayegi frontend se
+      description: description || "No description provided", // ✅ Fallback add kiya
       assignedTo,
       dueDate,
-      status,
-      excelFile: req.file?.path?.replace(/\\/g, "/") || null, // Save uploaded file path
+      status: status || "pending",
+      excelFile: req.file ? req.file.path.replace(/\\/g, "/") : null, 
     });
 
-    res.status(201).json({ message: "Task created", task });
+    res.status(201).json({ message: "Task created successfully", task });
   } catch (err) {
+    console.error("Task Creation Error:", err);
     res.status(500).json({ message: "Error creating task", error: err.message });
   }
 };

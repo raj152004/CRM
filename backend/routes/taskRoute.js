@@ -14,7 +14,8 @@ console.log("✅ Task routes loaded");
 router.get("/", protect, isAdmin, taskController.getAllTasks);
 
 // Admin: Create a new task
-router.post("/", protect, isAdmin, taskController.createTask);
+// Dhyan de: Yahan upload.single("excelFile") lagana zaroori hai taaki FormData read ho sake
+router.post("/", protect, isAdmin, upload.single("excelFile"), taskController.createTask);
 
 // Employee: Get tasks assigned to them
 router.get("/my", protect, taskController.getTasksByEmployee);
