@@ -14,4 +14,6 @@ router.put("/late/:id", protect, roleMiddleware("HR"), hrController.updateLateSt
 router.get("/All/Tickets", protect, roleMiddleware("HR"), hrController.getAllTickets);
 router.put("/employees/:empId/tickets/:ticketId", protect, roleMiddleware("HR"), hrController.updateTicketStatus);
 
+router.post("/create-notice",protect,roleMiddleware("HR"),hrController.createNotice);
+
 module.exports = router;
