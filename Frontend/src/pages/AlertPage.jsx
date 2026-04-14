@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { FaBroadcastTower, FaBell, FaInfoCircle, FaSpinner } from "react-icons/fa";
-
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext"; // path check kar lena
 const AlertPage = () => {
+  const { user } = useContext(AuthContext);
+
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [title, setTitle] = useState("");
@@ -89,6 +92,7 @@ useEffect(() => {
             Stay updated with system-wide announcements
           </p>
         </div>
+        {user?.role === "HR" && (
        <div className="bg-white p-5 rounded-xl shadow mb-6">
   <h3 className="text-lg font-bold mb-3">Create Notice</h3>
 
@@ -115,6 +119,7 @@ useEffect(() => {
     {sending ? "Sending..." : "Send Notice"}
   </button>
 </div>
+)}
         {/* Alerts List */}
         <div className="space-y-6">
           {alerts.map((alert) => (
