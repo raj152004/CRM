@@ -5,27 +5,66 @@ import { FaBroadcastTower, FaBell, FaInfoCircle, FaSpinner } from "react-icons/f
 const AlertPage = () => {
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [title, setTitle] = useState("");
+const [message, setMessage] = useState("");
+const [sending, setSending] = useState(false);
 
-  useEffect(() => {
-    const fetchAlerts = async () => {
-      try {
-        setLoading(true);
-        const token = localStorage.getItem("token");
-        const res = await axios.get("http://localhost:5000/api/notices", {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+  const fetchAlerts = async () => {
+  try {
+    setLoading(true);
+    const token = localStorage.getItem("token");
 
-        setAlerts(res.data || []);
-      } catch (error) {
-        console.error("Failed to fetch alerts:", error);
-        setAlerts([]);
-      } finally {
-        setLoading(false);
+    const res = await axios.get("http://localhost:5000/api/employees/get/All-notice", {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+
+    setAlerts(res.data.notices || []);
+  } catch (error) {
+    console.error("Failed to fetch alerts:", error);
+    setAlerts([]);
+  } finally {
+    setLoading(false);
+  }
+};
+const createNotice = async () => {
+  try {
+    if (!title || !message) {
+      alert("Please fill all fields");
+      return;
+    }
+
+    setSending(true);
+    const token = localStorage.getItem("token");
+
+    await axios.post(
+      "http://localhost:5000/api/hr/create-notice",
+      { title, message },
+      {
+        headers: { Authorization: `Bearer ${token}` },
       }
-    };
+    );
 
+    alert("Notice sent successfully ✅");
+
+    // reset fields
+    setTitle("");
+    setMessage("");
+
+    // refresh list
     fetchAlerts();
-  }, []);
+
+  } catch (error) {
+    console.error(error);
+    alert("Failed to send notice ❌");
+  } finally {
+    setSending(false);
+  }
+};
+
+useEffect(() => {
+  fetchAlerts();
+}, []);
+  
 
   if (loading) {
     return (
@@ -50,7 +89,32 @@ const AlertPage = () => {
             Stay updated with system-wide announcements
           </p>
         </div>
+       <div className="bg-white p-5 rounded-xl shadow mb-6">
+  <h3 className="text-lg font-bold mb-3">Create Notice</h3>
 
+  <input
+    type="text"
+    placeholder="Enter title"
+    value={title}
+    onChange={(e) => setTitle(e.target.value)}
+    className="w-full border p-2 mb-3 rounded"
+  />
+
+  <textarea
+    placeholder="Enter message"
+    value={message}
+    onChange={(e) => setMessage(e.target.value)}
+    className="w-full border p-2 mb-3 rounded"
+  />
+
+  <button
+    onClick={createNotice}
+    disabled={sending}
+    className="bg-[#D4AF37] text-white px-4 py-2 rounded hover:bg-[#b8962f]"
+  >
+    {sending ? "Sending..." : "Send Notice"}
+  </button>
+</div>
         {/* Alerts List */}
         <div className="space-y-6">
           {alerts.map((alert) => (
@@ -93,7 +157,7 @@ const AlertPage = () => {
                   <div className="flex justify-between items-center pt-4 border-t border-gray-50">
                     <span className="text-[9px] font-black text-[#B8860B] uppercase tracking-widest flex items-center gap-1.5">
                       <FaBell size={10} className="text-[#D4AF37]" />
-                      Sent By: <span className="text-gray-700">{alert.postedBy || "Admin"}</span>
+                      Sent By: <span className="text-gray-700">{alert.createdBy?.name || "Admin"}</span>
                     </span>
                     <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">
                       {alert.date || (alert.createdAt ? new Date(alert.createdAt).toLocaleDateString('en-GB') : "N/A")}
