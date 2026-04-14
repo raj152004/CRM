@@ -89,7 +89,8 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast"; // Toast notification ke liye
 
-const AuthContext = createContext();
+export const AuthContext = createContext();
+
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
