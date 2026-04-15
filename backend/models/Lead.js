@@ -15,7 +15,53 @@ const leadSchema = new Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Employee',
       required: true,
+    },  leadType: {
+      type: String,
+      enum: [
+        "Fuel Order",
+        "Lubricant / Oil",
+        "New Business Inquiry",
+        "Credit / Account Request",
+        "Complaint / Issue",
+        "General Inquiry",
+      ],
     },
+
+    callStatus: {
+      type: String,
+      enum: [
+        "Not Called Yet",
+        "Connected",
+        "Not Answered",
+        "Busy",
+        "Switch Off",
+        "Wrong Number",
+        "Call Back Later",
+      ],
+      default: "Not Called Yet",
+    },
+
+    leadStage: {
+      type: String,
+      enum: [
+        "New",
+        "Contacted",
+        "Requirement Understood",
+        "Follow-up Needed",
+        "Order Confirmed",
+        "Closed Won",
+        "Closed Lost",
+      ],
+      default: "New",
+    },
+
+    leadStatus: {
+      type: String,
+      enum: ["Hot", "Warm", "Cold", "Not Interested", "On Hold"],
+    },
+
+    followUpDate: Date,
+    followUpTime: String,
     address: {
       type: String,
       required: true,
@@ -36,8 +82,12 @@ const leadSchema = new Schema(
     excelFileName: {
       type: String, 
     },
-     description: String,
+     description: {
+      type: String
+     },
+      
   },
+  
   { timestamps: true }
 );
 

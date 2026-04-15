@@ -1,163 +1,221 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { useAuth } from "../context/AuthContext";
-import { format } from "date-fns";
 
-const FollowUpPage = () => {
-  const { user } = useAuth();
-  const [followUps, setFollowUps] = useState([]);
-  const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchFollowUps();
-  }, []);
-
-  const fetchFollowUps = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      const res = await axios.get("http://localhost:5000/api/followups", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      setFollowUps(res.data);
-    } catch (error) {
-      console.error("Error fetching follow ups:", error);
-      toast.error("Failed to load follow-ups");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleStatusUpdate = async (id, newStatus) => {
-    try {
-      const token = localStorage.getItem("token");
-      await axios.put(
-        `http://localhost:5000/api/followups/${id}`,
-        { status: newStatus },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      
-      toast.success(`Marked as ${newStatus}`, {
-        style: { border: '1px solid #D4AF37', color: '#333' }
-      });
-      fetchFollowUps(); // Refresh the list
-    } catch (error) {
-      toast.error("Failed to update status");
-    }
-  };
-
-  // Safe search logic handling populated leads
-  const filteredFollowUps = followUps.filter((item) => {
-    if (!item.lead) return false;
-    const name = item.lead.name?.toString().toLowerCase() || "";
-    const code = item.lead.roCode?.toString().toLowerCase() || "";
-    const searchTerm = search.toLowerCase();
-    return name.includes(searchTerm) || code.includes(searchTerm);
+const LeadUploadForm = ({ onLeadAdded }) => {
+  const [lead, setLead] = useState({
+    roCode: "",
+    name: "",
+    address: "",
+    state: "",
+    contact: "",
   });
 
+  const [assignedTo, setAssignedTo] = useState("");
+  const [salesEmployees, setSalesEmployees] = useState([]);
+  const [excelFile, setExcelFile] = useState(null);
+
+  // ✅ Fetch Sales Employees
+  useEffect(() => {
+    const fetchSalesEmployees = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const res = await axios.get("/api/employees/sales-employees", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setSalesEmployees(res.data);
+      } catch (error) {
+        toast.error("Failed to load employees");
+      }
+    };
+
+    fetchSalesEmployees();
+  }, []);
+
+  // handlers
+  const handleChange = (e) => {
+    setLead({ ...lead, [e.target.name]: e.target.value });
+  };
+
+  const handleFileChange = (e) => {
+    setExcelFile(e.target.files[0]);
+  };
+
+  // ✅ Excel Upload (NO SOCKET)
+  const handleExcelUpload = async () => {
+    if (!assignedTo) return toast.error("Select employee");
+    if (!excelFile) return toast.error("Select Excel file");
+
+    const formData = new FormData();
+    formData.append("excelFile", excelFile);
+    formData.append("assignedTo", assignedTo);
+
+    try {
+      const token = localStorage.getItem("token");
+
+      await axios.post("/api/lead/upload-excel", formData, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      toast.success("Excel uploaded successfully");
+      setExcelFile(null);
+    } catch (err) {
+      toast.error("Upload failed");
+    }
+  };
+
+  // ✅ Manual Upload (NO SOCKET)
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!assignedTo) return toast.error("Select employee");
+
+    try {
+      const token = localStorage.getItem("token");
+
+      const res = await axios.post(
+        "/api/lead",
+        {
+          ...lead,
+          assignedTo,
+          source: "manual",
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      toast.success("Lead added");
+
+      onLeadAdded && onLeadAdded(res.data);
+
+      setLead({
+        roCode: "",
+        name: "",
+        address: "",
+        state: "",
+        contact: "",
+      });
+    } catch (error) {
+      toast.error("Failed to upload");
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-[#F5F5F5] p-4 md:p-8 font-sans">
-      <div className="max-w-[1400px] mx-auto">
-        
-        {/* HEADER SECTION */}
-        <div className="mb-8 border-b-2 border-[#D4AF37] pb-4 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-          <div>
-            <h2 className="text-3xl font-black text-gray-800 uppercase italic">
-              Active <span className="text-[#D4AF37]">Follow-Ups</span>
-            </h2>
-            <p className="text-[10px] font-black text-[#B8860B] uppercase tracking-[0.4em]">
-              Executive Callback Scheduler
-            </p>
-          </div>
-          <div className="relative w-full md:w-80">
-            <input
-              type="text"
-              placeholder="Search by Lead Name or RO Code..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full p-3 rounded-xl border-2 border-gray-200 focus:border-[#D4AF37] outline-none text-sm font-medium bg-white shadow-sm transition-all"
-            />
-          </div>
+    <div className="min-h-screen bg-[#F5F5F5] p-4 md:p-8">
+      <div className="max-w-[900px] mx-auto bg-white shadow-xl rounded-xl border border-[#D4AF37]/20 p-6">
+
+        {/* HEADER */}
+        <div className="mb-6 border-b-2 border-[#D4AF37] pb-3">
+          <h2 className="text-2xl font-black text-gray-800 uppercase italic">
+            Upload <span className="text-[#D4AF37]">Leads</span>
+          </h2>
         </div>
 
-        {/* TABLE SECTION */}
-        <div className="overflow-x-auto rounded-xl shadow-xl border border-[#D4AF37]/20 bg-white">
-          {loading ? (
-            <div className="p-10 text-center font-bold text-[#D4AF37] tracking-widest animate-pulse">
-              LOADING SCHEDULE...
+        <form onSubmit={handleSubmit} className="space-y-6">
+
+          {/* ASSIGN */}
+          <div>
+            <label className="text-xs font-bold text-gray-600">
+              Assign Employee
+            </label>
+            <select
+              value={assignedTo}
+              onChange={(e) => setAssignedTo(e.target.value)}
+              className="w-full border p-2 rounded mt-1 text-sm"
+              required
+            >
+              <option value="">Select</option>
+              {salesEmployees.map((emp) => (
+                <option key={emp._id} value={emp._id}>
+                  {emp.name} ({emp.email})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* MANUAL */}
+          <div className="border-t pt-4">
+            <h3 className="text-sm font-black text-[#D4AF37] mb-3 uppercase">
+              Manual Entry
+            </h3>
+
+            <div className="grid md:grid-cols-2 gap-4">
+              <input
+                name="roCode"
+                placeholder="RO Code"
+                value={lead.roCode}
+                onChange={handleChange}
+                className="border p-2 rounded text-sm"
+                required
+              />
+
+              <input
+                name="name"
+                placeholder="Name"
+                value={lead.name}
+                onChange={handleChange}
+                className="border p-2 rounded text-sm"
+                required
+              />
+
+              <input
+                name="contact"
+                placeholder="Contact"
+                value={lead.contact}
+                onChange={handleChange}
+                className="border p-2 rounded text-sm"
+                required
+              />
+
+              <input
+                name="state"
+                placeholder="State"
+                value={lead.state}
+                onChange={handleChange}
+                className="border p-2 rounded text-sm"
+                required
+              />
+
+              <input
+                name="address"
+                placeholder="Address"
+                value={lead.address}
+                onChange={handleChange}
+                className="border p-2 rounded text-sm md:col-span-2"
+                required
+              />
             </div>
-          ) : (
-            <table className="w-full text-left border-collapse min-w-max">
-              <thead>
-                <tr className="bg-black text-[#D4AF37]">
-                  <th className="p-4 uppercase text-[10px] font-black tracking-widest">Target Date</th>
-                  <th className="p-4 uppercase text-[10px] font-black tracking-widest">Lead Name</th>
-                  <th className="p-4 uppercase text-[10px] font-black tracking-widest">Contact</th>
-                  <th className="p-4 uppercase text-[10px] font-black tracking-widest">Remarks</th>
-                  <th className="p-4 uppercase text-[10px] font-black tracking-widest text-center">Status</th>
-                  <th className="p-4 uppercase text-[10px] font-black tracking-widest text-center">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {filteredFollowUps.map((item) => {
-                  const isPastDue = new Date(item.followUpDate) < new Date() && item.status === 'Pending';
-                  
-                  return (
-                    <tr key={item._id} className="bg-white hover:bg-[#FDFBF5] transition-colors">
-                      <td className="p-4 text-xs font-bold text-gray-800">
-                        {format(new Date(item.followUpDate), "dd MMM yyyy, hh:mm a")}
-                        {isPastDue && (
-                          <span className="ml-2 bg-red-100 text-red-600 text-[8px] font-black px-2 py-0.5 rounded-full uppercase">Overdue</span>
-                        )}
-                      </td>
-                      <td className="p-4 text-xs font-black text-gray-800 uppercase">
-                        {item.lead?.name || "Unknown Lead"}
-                        <span className="block text-[9px] text-[#D4AF37] mt-0.5">{item.lead?.roCode}</span>
-                      </td>
-                      <td className="p-4 text-xs font-mono text-gray-600">
-                        <a href={`tel:${item.lead?.contact}`} className="text-blue-600 hover:underline flex items-center gap-1">
-                          📞 {item.lead?.contact}
-                        </a>
-                      </td>
-                      <td className="p-4 text-xs text-gray-600 font-medium max-w-xs">
-                        {item.remarks}
-                      </td>
-                      <td className="p-4 text-center">
-                        <span className={`px-3 py-1 rounded border text-[9px] font-black uppercase tracking-widest ${
-                          item.status === 'Completed' ? 'bg-green-50 border-green-200 text-green-600' :
-                          item.status === 'Pending' ? 'bg-orange-50 border-orange-200 text-orange-600' :
-                          'bg-red-50 border-red-200 text-red-600'
-                        }`}>
-                          {item.status}
-                        </span>
-                      </td>
-                      <td className="p-4 text-center">
-                        {item.status === 'Pending' && (
-                          <button
-                            onClick={() => handleStatusUpdate(item._id, 'Completed')}
-                            className="bg-black text-[#D4AF37] hover:bg-gray-900 px-4 py-2 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all shadow-md active:scale-95"
-                          >
-                            Mark Done
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          )}
-          
-          {!loading && filteredFollowUps.length === 0 && (
-            <div className="p-10 text-center text-gray-400 italic text-sm font-medium">
-              Your schedule is clear. No active follow-ups.
-            </div>
-          )}
-        </div>
+
+            <button
+              type="submit"
+              className="mt-4 bg-[#D4AF37] text-white px-5 py-2 rounded text-xs font-bold uppercase"
+            >
+              Add Lead
+            </button>
+          </div>
+
+          {/* EXCEL */}
+          <div className="border-t pt-4">
+            <h3 className="text-sm font-black text-[#D4AF37] mb-3 uppercase">
+              Bulk Upload
+            </h3>
+
+            <input type="file" onChange={handleFileChange} />
+
+            <button
+              type="button"
+              onClick={handleExcelUpload}
+              className="ml-3 bg-black text-[#D4AF37] px-4 py-2 rounded text-xs font-bold"
+            >
+              Upload Excel
+            </button>
+          </div>
+
+        </form>
       </div>
     </div>
   );
 };
 
-export default FollowUpPage;
+export default LeadUploadForm;

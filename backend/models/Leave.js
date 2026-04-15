@@ -24,7 +24,7 @@ const leaveSchema = new mongoose.Schema({
   status: {
     type: String,
     enum: ["Pending", "Approved", "Rejected"],
-    default: "Pending", // ✅ IMPORTANT
+    default: "Pending", 
   },
 
   date: {

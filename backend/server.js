@@ -110,7 +110,7 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/api/report", reportRoutes);
 app.use('/api/lead', leadRoutes);
 app.use('/api/reports', reportRoutes);
-app.use("/api", SalesRoutes);
+app.use("/api/sales", SalesRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/listings", listingRoutes);
 app.use("/api/leave",leaveRoutes);

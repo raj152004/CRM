@@ -155,7 +155,7 @@ const Layout = () => {
                 <SidebarLink to="/documentation" icon={<FaFolderOpen />} label="Documentation" active={isActive("/documentation")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/helpdesk" icon={<FaHeadset />} label="Support Tickets" active={isActive("/helpdesk")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/SalesLeads" icon={<FaTasks />} label="Leads" active={isActive("/SalesLeads")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                <SidebarLink to="/FollowUp" icon={<FaTasks />} label="Follow Up" active={isActive("/FollowUp")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
+                <SidebarLink to="/FollowUp" icon={<FaTasks />} label="Assign lead" active={isActive("/FollowUp")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
               </div>
             )}
 
@@ -176,7 +176,7 @@ const Layout = () => {
                 <SidebarLink to="/documentation" icon={<FaFolderOpen />} label="Documentation" active={isActive("/documentation")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/helpdesk" icon={<FaHeadset />} label="Raise Ticket" active={isActive("/helpdesk")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/SalesLeads" icon={<FaTasks />} label="Leads" active={isActive("/SalesLeads")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                   <SidebarLink to="/FollowUp" icon={<FaTasks />} label="Follow Up" active={isActive("/FollowUp")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
+                   {/* <SidebarLink to="/FollowUp" icon={<FaTasks />} label="Follow Up" active={isActive("/FollowUp")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} /> */}
               </div>
             )}
           </nav>

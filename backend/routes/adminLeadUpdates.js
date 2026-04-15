@@ -4,7 +4,7 @@ const SalesLeadUpdate = require("../models/SalesLeadUpdate");
 
 router.get("/", async (req, res) => {
   try {
-    const { status } = req.query; // Optional filter
+    const { status } = req.query; 
     const filter = status ? { status } : {};
 
     const updates = await SalesLeadUpdate.find(filter)

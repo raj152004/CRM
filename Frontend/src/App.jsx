@@ -23,7 +23,7 @@ import SelfAttendance from "./pages/SelfAttendance";
 import Documentation from "./pages/Documentation";
 import Helpdesk from "./pages/Helpdesk";
 import Payment from "./pages/Payment";
-import FollowUp from "./pages/Followup";
+import FollowUp from "./pages/FollowUp";
 
 
 const App = () => {

@@ -1,6 +1,8 @@
 // controllers/employeeController.js
 const Employee = require("../models/Employee");
 const Task = require("../models/Task");
+const Notice = require("../models/Notice");
+
 
 exports.getAllEmployees = async (req, res) => {
   try {
@@ -150,3 +152,19 @@ exports.raiseTicket = async (req, res) => {
 //     res.status(500).json({ msg: err.message });
 //   }
 // };
+
+// ✅ Employee → Get All Notices
+exports.getAllNotices = async (req, res) => {
+  try {
+    const notices = await Notice.find()
+      .populate("createdBy", "name email")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      count: notices.length,
+      notices,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};

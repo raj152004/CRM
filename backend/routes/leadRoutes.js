@@ -8,6 +8,8 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 const Notification = require("../models/Notification");
+const LeadHistory = require("../models/LeadHistory");
+
 
 // Ensure uploads directory exists
 const uploadDir = path.join(__dirname, "../uploads/leads");
@@ -35,8 +37,7 @@ const upload = multer({ dest: "uploads/leads" });
 router.post('/', authMiddleware, async (req, res) => {
   try {
     const { roCode, name, address, state, contact, assignedTo } = req.body;
-
-    const employee = await User.findOne({ email: assignedTo });
+     const employee = await User.findById(assignedTo);
     if (!employee) return res.status(404).json({ error: 'Employee not found' });
 
     const lead = new Lead({
@@ -45,7 +46,7 @@ router.post('/', authMiddleware, async (req, res) => {
       address,
       state,
       contact,
-      assignedTo: employee._id,
+      assignedTo,
       source: 'manual',
     });
 
@@ -160,7 +161,7 @@ router.post(
 // GET: All leads
 router.get('/', authMiddleware, async (req, res) => {
   try {
-    const leads = await Lead.find().populate("assignedTo", "name email");
+    const leads = await Lead.find().populate("assignedTo", "name email description");
 
     const formattedLeads = leads.map((lead) => ({
       _id: lead._id,
@@ -170,7 +171,17 @@ router.get('/', authMiddleware, async (req, res) => {
       state: lead.state,
       contact: lead.contact,
       assignedTo: lead.assignedTo,
+      description: lead.description, //  ADD THIS
+     leadType: lead.leadType,
+  callStatus: lead.callStatus,
+  leadStage: lead.leadStage,
+  leadStatus: lead.leadStatus,
+  followUpDate: lead.followUpDate,
+  followUpTime: lead.followUpTime,
+  remarks: lead.description,
+
       source: lead.source,
+     
       excelFileName: lead.source === 'excel' ? lead.excelFileName : null,
       createdAt: lead.createdAt,
     }));
@@ -179,6 +190,134 @@ router.get('/', authMiddleware, async (req, res) => {
   } catch (error) {
     console.error("Error fetching leads:", error);
     res.status(500).json({ error: "Failed to fetch leads" });
+  }
+});
+
+router.get("/my-leads", authMiddleware, async (req, res) => {
+  try {
+    const employeeId = req.user.id;
+
+    const leads = await Lead.find({
+      assignedTo: employeeId
+    }).populate("assignedTo", "name email");
+
+    res.json(leads);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to fetch my leads" });
+  }
+});
+
+// router.put("/update-status", authMiddleware, async (req, res) => {
+//   try {
+//     const { leadId, description, status } = req.body;
+//     const employeeId = req.user.id;
+
+//     if (!leadId || !description || !status) {
+//       return res.status(400).json({ error: "Missing fields" });
+//     }
+
+//     const lead = await Lead.findById(leadId);
+
+//     if (!lead) {
+//       return res.status(404).json({ error: "Lead not found" });
+//     }
+
+//     if (lead.assignedTo.toString() !== employeeId) {
+//       return res.status(403).json({ error: "Not authorized" });
+//     }
+
+//     // ✅ Update lead status
+//     lead.status = status;
+//     lead.description = description;
+//     await lead.save();
+
+//     // ✅ Save history
+
+//     // await Lead.create({
+//     //   leadId,
+//     //   employeeId,
+//     //   description,
+//     //   status,
+//     // });
+
+//     res.json({ message: "Status updated successfully" });
+
+//   } catch (err) {
+//     console.error(err);
+//     res.status(500).json({ error: "Failed to update status" });
+//   }
+// }); 
+router.put("/update-lead", authMiddleware, async (req, res) => {
+  try {
+    const {
+      leadId,
+      leadType,
+      callStatus,
+      leadStage,
+      leadStatus,
+      followUpDate,
+      followUpTime,
+      remarks,
+    } = req.body;
+
+    const employeeId = req.user.id;
+
+    // validation
+    if (!leadId || !remarks) {
+      return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    const lead = await Lead.findById(leadId);
+
+    if (!lead) return res.status(404).json({ error: "Lead not found" });
+
+    // security
+    if (lead.assignedTo.toString() !== employeeId) {
+      return res.status(403).json({ error: "Not authorized" });
+    }
+
+    // ✅ update main lead (latest data)
+    lead.leadType = leadType;
+    lead.callStatus = callStatus;
+    lead.leadStage = leadStage;
+    lead.leadStatus = leadStatus;
+    lead.followUpDate = followUpDate;
+    lead.followUpTime = followUpTime;
+    lead.remarks = remarks;   
+    await lead.save();
+
+    // ✅ save history
+    await LeadHistory.create({
+      leadId,
+      employeeId,
+      callStatus,
+      leadStage,
+      leadStatus,
+      remarks,
+      followUpDate,
+      followUpTime,
+    });
+
+    res.json({ message: "Lead updated successfully" });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Update failed" });
+  }
+});
+
+router.get("/history/:leadId", authMiddleware, async (req, res) => {
+  try {
+    const history = await LeadHistory.find({
+      leadId: req.params.leadId,
+    })
+      .populate("employeeId", "name email")
+      .sort({ createdAt: -1 });
+
+    res.json(history);
+  } catch (err) {
+    res.status(500).json({ error: "Failed to fetch history" });
   }
 });
 
