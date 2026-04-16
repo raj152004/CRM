@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
+// FollowUp.jsx
 
 const LeadUploadForm = ({ onLeadAdded }) => {
   const [lead, setLead] = useState({
@@ -52,19 +53,21 @@ const LeadUploadForm = ({ onLeadAdded }) => {
 
     try {
       const token = localStorage.getItem("token");
-
-      await axios.post("/api/lead/upload-excel", formData, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+    await axios.post("/api/lead/upload-excel", formData, {
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+});
 
       toast.success("Excel uploaded successfully");
       setExcelFile(null);
     } catch (err) {
-      toast.error("Upload failed");
-    }
+  console.log(err.response?.data); 
+  toast.error(err.response?.data?.error || "Upload failed");
+}
   };
 
-  // ✅ Manual Upload (NO SOCKET)
+  
   const handleSubmit = async (e) => {
     e.preventDefault();
 

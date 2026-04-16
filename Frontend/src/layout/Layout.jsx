@@ -155,7 +155,7 @@ const Layout = () => {
                 <SidebarLink to="/documentation" icon={<FaFolderOpen />} label="Documentation" active={isActive("/documentation")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/helpdesk" icon={<FaHeadset />} label="Support Tickets" active={isActive("/helpdesk")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/SalesLeads" icon={<FaTasks />} label="Leads" active={isActive("/SalesLeads")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                <SidebarLink to="/FollowUp" icon={<FaTasks />} label="Assign lead" active={isActive("/FollowUp")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
+                <SidebarLink to="/AssignLead" icon={<FaTasks />} label="Assign lead" active={isActive("/AssignLead")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
               </div>
             )}
 
@@ -178,10 +178,9 @@ const Layout = () => {
                 <SidebarLink to="/SalesLeads" icon={<FaTasks />} label="Leads" active={isActive("/SalesLeads")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                    {/* <SidebarLink to="/FollowUp" icon={<FaTasks />} label="Follow Up" active={isActive("/FollowUp")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} /> */}
               </div>
+              
             )}
-          </nav>
-
-          <div className="p-6 border-t border-[#F5F5F5] space-y-4 bg-white">
+             <div className="p-6 border-t border-[#F5F5F5] space-y-4 bg-white">
             <div className={`${isCollapsed && !isMobileOpen ? "scale-90 origin-center" : "block"}`}>
               <AttendanceClock isCollapsed={isCollapsed && !isMobileOpen} />
             </div>
@@ -193,6 +192,20 @@ const Layout = () => {
               {(!isCollapsed || isMobileOpen) && <span>Logout</span>}
             </button>
           </div>
+          </nav>
+
+          {/* <div className="p-6 border-t border-[#F5F5F5] space-y-4 bg-white">
+            <div className={`${isCollapsed && !isMobileOpen ? "scale-90 origin-center" : "block"}`}>
+              <AttendanceClock isCollapsed={isCollapsed && !isMobileOpen} />
+            </div>
+            <button
+              onClick={() => { logout(); closeMobileMenu(); }}
+              className={`w-full flex items-center gap-4 px-4 py-3 rounded-xl text-red-600 bg-red-50 hover:bg-red-100 transition-all font-black uppercase text-[10px] tracking-widest active:scale-95`}
+            >
+              <FaSignOutAlt />
+              {(!isCollapsed || isMobileOpen) && <span>Logout</span>}
+            </button>
+          </div> */}
         </div>
       </aside>
 
