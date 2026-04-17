@@ -62,7 +62,12 @@ const App = () => {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="employees" element={<Employees />} />
             <Route path="HR" element={<HR />} />
-            <Route path="tasks" element={<Tasks />} />
+            {/* <Route path="tasks" element={<Tasks />} /> */}
+            <Route path="tasks" element={
+  user?.department === "Sales"
+    ? <SalesLeadList />
+    : <Tasks />
+} />
             <Route path="customers" element={<Approval />} />
             <Route path="employee-report" element={<EmployeeReportPage />} />
             <Route path="daily-report" element={<DailyReportPage />} />
