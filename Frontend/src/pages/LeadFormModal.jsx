@@ -26,6 +26,10 @@ const LeadFormModal = ({ open, onClose, lead, onUpdate }) => {
   const handleSubmit = async () => {
   try {
     const token = localStorage.getItem("token");
+    if (!form.leadType || !form.leadStatus) {
+   toast.error("Please select Lead Type and Lead Status");
+   return;
+}
 
     const payload = {
       leadId: lead._id,
@@ -35,7 +39,8 @@ const LeadFormModal = ({ open, onClose, lead, onUpdate }) => {
       leadStatus: form.leadStatus,
       followUpDate: form.followUpDate,
       followUpTime: form.followUpTime,
-      remarks: lead.description || "",
+      // remarks: lead.description || "",
+      remarks: form.remarks
     };
 
     console.log("Sending Data:", payload); // ✅ debug
