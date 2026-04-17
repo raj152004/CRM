@@ -144,18 +144,3 @@ exports.createNotice = async (req, res) => {
   }
 };
 
-// ✅ Employee → Get All Notices
-exports.getAllNotices = async (req, res) => {
-  try {
-    const notices = await Notice.find()
-      .populate("createdBy", "name email")
-      .sort({ createdAt: -1 });
-
-    res.status(200).json({
-      count: notices.length,
-      notices,
-    });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};

@@ -6,7 +6,7 @@ const taskSchema = new mongoose.Schema(
     title: { type: String, required: true },
     description: { type: String },
     assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: "Employee", required: true },
-    projectName: {   // 🔥 CHANGE HERE
+    projectName: {   
     type: mongoose.Schema.Types.ObjectId,
     ref: "Project",
     required: true,

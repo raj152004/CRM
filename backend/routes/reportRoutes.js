@@ -238,22 +238,22 @@ router.get("/check", auth.protect, async (req, res) => {
 // });
 
 // ✅ Dashboard
-router.get("/today", protect,roleMiddleware("HR"),ReportCtrl.getTodayReports);
+router.get("/today", protect,roleMiddleware("admin","HR"),ReportCtrl.getTodayReports);
 
 // ✅ Click user
-router.get("/user/:userId", protect, roleMiddleware("HR"), ReportCtrl.getUserReports);
+router.get("/user/:userId", protect, roleMiddleware("admin","HR"), ReportCtrl.getUserReports);
 
 // ✅ Search
-router.get("/search", protect, roleMiddleware("HR"), ReportCtrl.searchReports);
+router.get("/search", protect, roleMiddleware("admin","HR"), ReportCtrl.searchReports);
 
 // ✅ Weekly
-router.get("/weekly", protect, roleMiddleware("HR"), ReportCtrl.getWeeklyReports);
+router.get("/weekly", protect, roleMiddleware("admin","HR"), ReportCtrl.getWeeklyReports);
 
 // ✅ Monthly
-router.get("/monthly", protect, roleMiddleware("HR"), ReportCtrl.getMonthlyReports);
+router.get("/monthly", protect, roleMiddleware("admin","HR"), ReportCtrl.getMonthlyReports);
 
 // ✅ Combined filter (🔥 main API)
-router.get("/filter", protect, roleMiddleware("HR"), ReportCtrl.getFilteredReports);
+router.get("/filter", protect, roleMiddleware("admin","HR"), ReportCtrl.getFilteredReports);
 
 
 module.exports = router;

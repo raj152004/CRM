@@ -11,7 +11,6 @@ const {
   downloadDocument
 } = require("../controllers/DocumentCtrl");
 
-// ✅ MULTIPLE FILE (same key OR different keys)
 router.post("/upload", auth, upload.any(), uploadDocuments);
 
 router.get("/my-docs", auth, getMyDocs);

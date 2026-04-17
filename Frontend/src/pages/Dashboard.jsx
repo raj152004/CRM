@@ -19,7 +19,7 @@ const Dashboard = () => {
   );
   return (
     <div style={{ padding: "2rem", backgroundColor: "#f9f9f9" }}>
-      {user.role === "admin" ? <AdminDashboard /> : user.role === "HR" ? <HRDashboard /> : <EmployeesDashboard />}
+      {user.role === "admin" ? <HRDashboard /> : user.role === "HR" ? <HRDashboard /> : <EmployeesDashboard />}
     </div>
   );
 };
