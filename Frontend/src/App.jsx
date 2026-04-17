@@ -24,7 +24,7 @@ import Documentation from "./pages/Documentation";
 import Helpdesk from "./pages/Helpdesk";
 import Payment from "./pages/Payment";
 import AssignLead  from "./pages/AssignLead";
-
+import HRHelpdesk from "./pages/HRHelpdesk";
 
 const App = () => {
   const { user, loading } = useAuth();
@@ -76,6 +76,7 @@ const App = () => {
             <Route path="documentation" element={<Documentation />} />
             <Route path="helpdesk" element={<Helpdesk />} />
             <Route path="payment" element={<Payment />} />
+            <Route path="hrhelpdesk" element={<HRHelpdesk />} />
 
           </Route>
         </Routes>
