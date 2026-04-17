@@ -16,7 +16,7 @@ const Clock = ({ isCollapsed }) => {
   }, []);
 
   const formatTime = (date) =>
-    date ? date.toLocaleTimeString("en-US", { hour12: false }) : "--:--:--";
+    date ? date.toLocaleTimeString("en-US", { hour12: true, hour: '2-digit', minute: '2-digit' }) : "--:--";
 
   const getElapsedTime = () => {
     if (!loginTime) return { hours: 0, minutes: 0, seconds: 0 };
@@ -30,54 +30,52 @@ const Clock = ({ isCollapsed }) => {
 
   const { hours, minutes, seconds } = getElapsedTime();
 
-  const getStatus = () => {
-    if (!loginTime) return "Not Logged In";
-    if (hours < 4) return "Absent";
-    if (hours < 7.5) return "Half Day";
-    return "Present";
-  };
-
-  const status = getStatus();
-
-  // --- Theme Classes ---
-  const smokeWhite = "bg-[#F5F5F5]";
-  const metallicGoldText = "text-[#D4AF37]";
-  const goldBg = "bg-[#D4AF37]";
-  const goldBorder = "border-[#D4AF37]";
-
   return (
-    <div className={`transition-all duration-300 ease-in-out`}>
+    <div className="transition-all duration-300 ease-in-out w-full">
       {isCollapsed ? (
+        // COLLAPSED STATE: Chota sa ek sleek button
         <div 
-          className={`flex items-center justify-center w-10 h-10 rounded-full border-2 ${goldBorder} ${smokeWhite} shadow-md cursor-pointer`}
-          title={`Login: ${formatTime(loginTime)} | Status: ${status}`}
+          className="flex items-center justify-center w-10 h-10 mx-auto rounded-xl border border-[#D4AF37]/30 bg-[#FDFBF5] shadow-sm cursor-pointer hover:bg-[#D4AF37] hover:text-white transition-colors group"
+          title={`Login: ${formatTime(loginTime)}`}
         >
-          <span className={`text-lg ${metallicGoldText}`}>🕒</span>
+          <span className="text-sm text-[#D4AF37] group-hover:text-white transition-colors">⏱️</span>
         </div>
       ) : (
-        <div className={`p-4 rounded-xl border-l-4 ${goldBorder} ${smokeWhite} shadow-lg space-y-3 min-w-50`}>
-          <div className="flex items-center justify-between border-b pb-2 border-gray-200">
-            <span className={`text-xs font-bold uppercase tracking-widest text-gray-500`}>Attendance</span>
-            <span className={`text-lg`}>🕒</span>
+        // EXPANDED STATE: Compact & Premium Widget
+        <div className="p-3 rounded-xl border border-[#D4AF37]/20 bg-[#FDFBF5] shadow-sm w-full relative overflow-hidden">
+          {/* Subtle Gold line on top */}
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#B8860B] via-[#D4AF37] to-[#B8860B]"></div>
+          
+          <div className="flex justify-between items-center mb-1.5 mt-1">
+            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-800">Active Live Time</span>
+            {loginTime && (
+              <span className="flex items-center gap-1 text-[8px] font-black text-[#D4AF37] uppercase tracking-widest animate-pulse">
+                <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span> Live
+              </span>
+            )}
           </div>
 
-          {loginTime && (
-            <div className="space-y-1">
-              <p className="text-[10px] font-bold text-gray-400 uppercase">Login Time</p>
-              <p className={`text-sm font-mono font-semibold text-gray-700`}>{formatTime(loginTime)}</p>
+          {loginTime ? (
+            <div className="flex flex-col">
+              {/* Working Duration (Tight Font) */}
+              <div className="text-2xl leading-none font-black font-mono text-gray-500 tracking-tight">
+                {String(hours).padStart(2, "0")}<span className="text-[#D4AF37] mx-0.5">:</span>
+                {String(minutes).padStart(2, "0")}<span className="text-[#D4AF37] mx-0.5">:</span>
+                {String(seconds).padStart(2, "0")}
+              </div>
+              
+              {/* Login Time (Very small and subtle at bottom) */}
+              <div className="mt-2 pt-1.5 border-t border-gray-200/60">
+                <span className="text-[9px] font-bold text-gray-800 uppercase tracking-widest flex items-center gap-1">
+                 Log-In: <span className="text-gray-600">{formatTime(loginTime)}</span>
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className="text-xs font-bold text-gray-400 uppercase tracking-widest py-2 text-center">
+              Not Logged In
             </div>
           )}
-
-          {loginTime && (
-            <div className="space-y-1">
-              <p className="text-[10px] font-bold text-gray-400 uppercase">Working Duration</p>
-              <p className={`text-xl font-mono font-bold ${metallicGoldText} drop-shadow-sm`}>
-                {`${String(hours).padStart(2, "0")}h:${String(minutes).padStart(2, "0")}m:${String(seconds).padStart(2, "0")}s`}
-              </p>
-            </div>
-          )}
-
-        
         </div>
       )}
     </div>
