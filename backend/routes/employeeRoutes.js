@@ -12,7 +12,9 @@ router.get('/count', employeesCount);
 
 router.get("/performance", getEmployeePerformance);
 
-router.delete("/:id", authMiddleware, isAdmin, deleteEmployees);
+// router.delete("/:id", authMiddleware, isAdmin, deleteEmployees);
+ router.delete("/:id",  deleteEmployees);
+
 router.get("/birthdays/upcoming",authMiddleware , getUpcomingBirthdays);
 
 // GET all employees from Sales department

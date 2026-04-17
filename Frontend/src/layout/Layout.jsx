@@ -122,17 +122,24 @@ const Layout = () => {
 
             {/* ADMIN LINKS */}
             {user?.role === "admin" && (
-              <div className="space-y-1">
-                <p className={`text-[9px] font-black tracking-[0.4em] text-[#D4AF37] mb-4 px-3 ${isCollapsed && !isMobileOpen ? "hidden" : "block"}`}>ADMINISTRATION</p>
+             <div className="space-y-1">
+                <p className={`text-[9px] font-black tracking-[0.4em] text-[#D4AF37] mb-4 px-3 ${isCollapsed && !isMobileOpen ? "hidden" : "block"}`}>MANAGEMENT</p>
                 <SidebarLink to="/dashboard" icon={<FaTachometerAlt />} label="Dashboard" active={isActive("/dashboard")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/profile" icon={<ImProfile />} label="Profile" active={isActive("/profile")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                <SidebarLink to="/listing" icon={<FaLayerGroup />} label="Listing" active={isActive("/listing")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                <SidebarLink to="/employees" icon={<FaUsers />} label="Employees" active={isActive("/employees")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                <SidebarLink to="/customers" icon={<FaUserCheck />} label="Customers" active={isActive("/customers")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                <SidebarLink to="/admindailyreport" icon={<FaClipboardList />} label="Daily Report" active={isActive("/admindailyreport")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                <SidebarLink to="/leads" icon={<FaChartLine />} label="Leads" active={isActive("/leads")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                <SidebarLink to="/attendance" icon={<FaCalendarCheck />} label="Attendance" active={isActive("/attendance")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                <SidebarLink to="/tasks" icon={<FaTasks />} label="Tasks" active={isActive("/tasks")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
+                <SidebarLink to="/HR" icon={<FaUserTie />} label="Employees" active={isActive("/HR")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
+                <SidebarLink to="/customers" icon={<FaUserShield />} label="Approval" active={isActive("/customers")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
+  <SidebarLink to="/attendance" icon={<FaFingerprint />} label="Attendance Logs" active={isActive("/attendance")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
+                {/* <SidebarLink to="/daily-report" icon={<FaFileInvoice />} label="Daily-Report" active={isActive("/daily-report")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} /> */}
+                {/* <SidebarLink to="/employee-report" icon={<FaChartBar />} label="Employee-Report" active={isActive("/employee-report")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} /> */}
+                <SidebarLink to="/tasks" icon={<FaEdit />} label="Assign Tasks" active={isActive("/tasks")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
+                <SidebarLink to="/payment" icon={<FaMoneyCheckAlt />} label="Payroll (Salary)" active={isActive("/payment")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
+                <SidebarLink to="/Alert" icon={<FaBullhorn />} label="Alert" active={isActive("/Alert")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
+  <div className="border-t border-gray-100 my-2 pt-2"></div>
+                {/* <SidebarLink to="/my-attendance" icon={<FaHistory />} label="Self Attendance" active={isActive("/my-attendance")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} /> */}
+                {/* <SidebarLink to="/documentation" icon={<FaFolderOpen />} label="Documentation" active={isActive("/documentation")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} /> */}
+                {/* <SidebarLink to="/helpdesk" icon={<FaHeadset />} label="Support Tickets" active={isActive("/helpdesk")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} /> */}
+                <SidebarLink to="/SalesLeads" icon={<FaTasks />} label="Leads" active={isActive("/SalesLeads")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
+                <SidebarLink to="/AssignLead" icon={<FaTasks />} label="Assign lead" active={isActive("/AssignLead")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
               </div>
             )}
 

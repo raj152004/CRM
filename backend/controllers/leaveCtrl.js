@@ -16,8 +16,9 @@ exports.applyLeave = async (req, res) => {
       name: employee.name,
       email: employee.email,
       department: employee.department,
+      createdByRole: employee.role ,
       reason,
-      type: "Leave", // ✅ Leave type
+      type: "Leave", 
     });
 
     await leave.save();
@@ -49,8 +50,9 @@ exports.applyHalfDay = async (req, res) => {
       name: employee.name,
       email: employee.email,
       department: employee.department,
+      createdByRole: employee.role ,
       reason,
-      type: "Half Day", // ✅ Half Day
+      type: "Half Day", //  Half Day
     });
 
     await leave.save();

@@ -414,6 +414,7 @@ exports.applyLateRequest = async (req, res) => {
         date,
         isLate: true,
         lateReason: reason,
+        createdByRole: employee.role,
         lateStatus: "pending",
       });
     } else {

@@ -1,6 +1,5 @@
 const FollowUp = require('../models/Followup');
 
-// 1. Get all follow-ups for the logged-in employee
 exports.getFollowUps = async (req, res) => {
   try {
     const followUps = await FollowUp.find({ assignedTo: req.user.id })
@@ -14,7 +13,6 @@ exports.getFollowUps = async (req, res) => {
   }
 };
 
-// 2. Update follow-up status (e.g., Pending to Completed)
 exports.updateFollowUpStatus = async (req, res) => {
   try {
     const { id } = req.params;

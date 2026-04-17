@@ -23,7 +23,7 @@ const SalesLeadList = () => {
         const token = localStorage.getItem("token");
 
         const url =
-          user?.role === "HR"
+          user?.role === "HR" || user?.role === "admin"
             ? "/api/lead"
             : "/api/lead/my-leads";
 

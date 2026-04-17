@@ -92,7 +92,7 @@ useEffect(() => {
             Stay updated with system-wide announcements
           </p>
         </div>
-        {user?.role === "HR" && (
+        {(user?.role === "HR" || user?.role === "admin") && (
        <div className="bg-white p-5 rounded-xl shadow mb-6">
   <h3 className="text-lg font-bold mb-3">Create Notice</h3>
 
