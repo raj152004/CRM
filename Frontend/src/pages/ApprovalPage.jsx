@@ -5,8 +5,12 @@ import {
   FaCheck, FaTimes, FaExclamationCircle, FaCalendarAlt, 
   FaHistory, FaCheckCircle, FaTimesCircle, FaClock, FaSpinner 
 } from "react-icons/fa";
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 
 const ApprovalPage = () => {
+  
+const { user } = useContext(AuthContext);
   const [requests, setRequests] = useState([]);
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -15,6 +19,7 @@ const ApprovalPage = () => {
     show: false, id: null, actionType: "", name: "", reqType: "" 
   });
   
+
   const token = localStorage.getItem("token");
 
   // --- 1. HELPERS ---
@@ -39,9 +44,17 @@ const fetchRequests = async () => {
   if (!token) return;
   try {
     setLoading(true);
-    const res = await axios.get("http://localhost:5000/api/hr/requests", {
-      headers: { Authorization: `Bearer ${token}` }
-    });
+    // const res = await axios.get("http://localhost:5000/api/hr/requests", {
+    //   headers: { Authorization: `Bearer ${token}` }
+    // });
+    const url =
+  user?.role === "HR"
+    ? "http://localhost:5000/api/hr/requests"
+    : "http://localhost:5000/api/admin/requests";
+
+const res = await axios.get(url, {
+  headers: { Authorization: `Bearer ${token}` }
+});
 
     // Ab res.data direct ek Array hai (Merged Data)
     const allData = Array.isArray(res.data) ? res.data : [];
@@ -82,14 +95,33 @@ const fetchRequests = async () => {
       let payload = {};
 
       // Dynamic URL Routing based on server.js & collection
-      if (reqType?.toLowerCase().includes("late")) {
-        endpoint = `http://localhost:5000/api/hr/late/${id}`;
-        payload = { lateStatus: actionType === "approve" ? "approved" : "rejected" };
-      } else {
-        endpoint = `http://localhost:5000/api/hr/leave/${id}`;
-        payload = { status: actionType === "approve" ? "Approved" : "Rejected" };
-      }
+      // if (reqType?.toLowerCase().includes("late")) {
+      //   endpoint = `http://localhost:5000/api/hr/late/${id}`;
+      //   payload = { lateStatus: actionType === "approve" ? "approved" : "rejected" };
+      // } else {
+      //   endpoint = `http://localhost:5000/api/hr/leave/${id}`;
+      //   payload = { status: actionType === "approve" ? "Approved" : "Rejected" };
+      // }
+       if (reqType?.toLowerCase().includes("late")) {
+  endpoint =
+    user?.role === "HR"
+      ? `http://localhost:5000/api/hr/late/${id}`
+      : `http://localhost:5000/api/admin/late/${id}`;
 
+  payload = {
+    lateStatus: actionType === "approve" ? "approved" : "rejected"
+  };
+
+} else {
+  endpoint =
+    user?.role === "HR"
+      ? `http://localhost:5000/api/hr/leave/${id}`
+      : `http://localhost:5000/api/admin/leave/${id}`;
+
+  payload = {
+    status: actionType === "approve" ? "Approved" : "Rejected"
+  };
+}
       await axios.put(endpoint, payload, {
         headers: { Authorization: `Bearer ${token}` }
       });

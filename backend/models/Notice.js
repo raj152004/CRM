@@ -1,4 +1,3 @@
-// models/Notice.js
 const mongoose = require("mongoose");
 
 const noticeSchema = new mongoose.Schema({
@@ -16,7 +15,7 @@ const noticeSchema = new mongoose.Schema({
   },
   forAll: {
     type: Boolean,
-    default: true, // sab employees ke liye
+    default: true, 
   },
 }, { timestamps: true });
 

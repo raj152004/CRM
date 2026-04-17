@@ -1,6 +1,8 @@
 // controllers/employeeController.js
 const Employee = require("../models/Employee");
 const Task = require("../models/Task");
+const Notice = require("../models/Notice");
+
 
 exports.getAllEmployees = async (req, res) => {
   try {
@@ -54,7 +56,7 @@ exports.deleteEmployees = async (req, res) => {
     const emp = await Employee.findById(req.params.id);
     if (!emp) return res.status(404).json({ message: "Employee not found" });
 
-    await emp.deleteOne(); // ✅ Use this instead of remove()
+    await emp.deleteOne(); 
     res.json({ message: "Employee deleted" });
   } catch (err) {
     console.error("Delete employee error:", err);
@@ -78,14 +80,14 @@ exports.getUpcomingBirthdays = async (req, res) => {
     employees.forEach((emp) => {
       const dob = new Date(emp.dob);
 
-      // current year birthday
+      
       const thisYearDob = new Date(
         today.getFullYear(),
         dob.getMonth(),
         dob.getDate()
       );
 
-      // check if within 7 days
+      
       if (thisYearDob >= today && thisYearDob <= next7Days) {
         result.push({
           name: emp.name,
@@ -100,10 +102,6 @@ exports.getUpcomingBirthdays = async (req, res) => {
     res.status(500).json({ msg: err.message });
   }
 };
-
-
-// raiseTicket
-
 exports.raiseTicket = async (req, res) => {
   try {
     const { title, comment } = req.body;
@@ -122,31 +120,17 @@ exports.raiseTicket = async (req, res) => {
     res.status(500).json({ msg: err.message });
   }
 };
+exports.getAllNotices = async (req, res) => {
+  try {
+    const notices = await Notice.find()
+      .populate("createdBy", "name email")
+      .sort({ createdAt: -1 });
 
-
-
-// exports.updateTicketStatus = async (req, res) => {
-//   try {
-//     const { empId, ticketId } = req.params;
-//     const { status } = req.body;
-
-//     const employee = await Employee.findById(empId);
-   
-//     const ticket = employee.tickets.id(ticketId);
-
-//     if (!ticket) {
-//       return res.status(404).json({ msg: "Ticket not found" });
-//     }
-
-//     ticket.status = status;
-
-//     await employee.save();
-
-//     res.json({
-//       msg: "Status updated",
-//       ticket,
-//     });
-//   } catch (err) {
-//     res.status(500).json({ msg: err.message });
-//   }
-// };
+    res.status(200).json({
+      count: notices.length,
+      notices,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};

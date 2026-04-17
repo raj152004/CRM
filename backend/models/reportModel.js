@@ -7,7 +7,7 @@ const reportSchema = new mongoose.Schema({
     required: true,
   },
   date: {
-    type: String, // 'YYYY-MM-DD' format
+    type: String,
     required: true,
   },
   content: {
@@ -16,6 +16,6 @@ const reportSchema = new mongoose.Schema({
   },
 });
 
-reportSchema.index({ user: 1, date: 1 }, { unique: true }); // Prevent duplicate for same user/day
+reportSchema.index({ user: 1, date: 1 }, { unique: true }); 
 
 module.exports = mongoose.model("Report", reportSchema);

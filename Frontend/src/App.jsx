@@ -23,7 +23,7 @@ import SelfAttendance from "./pages/SelfAttendance";
 import Documentation from "./pages/Documentation";
 import Helpdesk from "./pages/Helpdesk";
 import Payment from "./pages/Payment";
-import FollowUp from "./pages/Followup";
+import AssignLead  from "./pages/AssignLead";
 
 
 const App = () => {
@@ -69,7 +69,7 @@ const App = () => {
             <Route path="attendance" element={<Attendance />} />
             <Route path="admindailyreport" element={<AdminDailyReport />} />
             <Route path="salesLeads" element={<SalesLeadList />} />
-            <Route path="followUp" element={<FollowUp />} />
+            <Route path="AssignLead" element={<AssignLead />} />
             <Route path="profile" element={<Profile />} />
             <Route path="Alert" element={<AlertPage />} />
             <Route path="my-attendance" element={<SelfAttendance />} />

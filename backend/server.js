@@ -7,6 +7,7 @@ const http = require("http");
 const socketIo = require("socket.io");
 const Notification = require("./models/Notification")
 
+
 dotenv.config();
 
 const app = express();
@@ -21,6 +22,8 @@ const io = socketIo(server, {
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use("/uploads", express.static(path.join(__dirname, "uploads/tasks")));
+
 
 const connectedUsers = new Map();
 
@@ -85,7 +88,6 @@ const resetPassword = require("./routes/resetPassword");
 const excelRoutes = require("./routes/excelRoutes");
 const reportRoutes = require("./routes/reportRoutes");
 const leadRoutes = require('./routes/leadRoutes');
-const SalesRoutes = require('./routes/SalesRoutes');
 const notificationRoutes = require("./routes/notificationRoutes");
 const listingRoutes = require("./routes/listingRoutes");
 const leaveRoutes = require("./routes/leaveRoutes");
@@ -105,12 +107,11 @@ app.use("/api/users", userRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/reset-password", resetPassword);
-app.use("/api/excel", excelRoutes);
+// app.use("/api/excel", excelRoutes);
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/api/report", reportRoutes);
 app.use('/api/lead', leadRoutes);
 app.use('/api/reports', reportRoutes);
-app.use("/api", SalesRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/listings", listingRoutes);
 app.use("/api/leave",leaveRoutes);
