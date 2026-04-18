@@ -24,12 +24,9 @@ import Documentation from "./pages/Documentation";
 import Helpdesk from "./pages/Helpdesk";
 import Payment from "./pages/Payment";
 import AssignLead  from "./pages/AssignLead";
-<<<<<<< HEAD
 import OrderConfirmedLeads from "./pages/OrderConfirmedLeads";
 
-=======
 import HRHelpdesk from "./pages/HRHelpdesk";
->>>>>>> 201d02db1dadb00c56e0b352d5636beb8f028b90
 
 const App = () => {
   const { user, loading } = useAuth();
