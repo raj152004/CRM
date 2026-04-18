@@ -54,10 +54,10 @@ const Layout = () => {
         if (!token) return;
 
         // 1. Fetch Alerts Count
-        const noticeRes = await axios.get("http://localhost:5000/api/notices", {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        setAlertCount(noticeRes.data.length || 0);
+        // const noticeRes = await axios.get("http://localhost:5000/api/notices", {
+        //   headers: { Authorization: `Bearer ${token}` }
+        // });
+        // setAlertCount(noticeRes.data.length || 0);
 
         // 2. Fetch Pending Approvals Count (Only for HR)
         if (user?.role === "HR") {
