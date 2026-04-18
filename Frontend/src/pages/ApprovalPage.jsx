@@ -16,7 +16,7 @@ const { user } = useContext(AuthContext);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
   const [confirmModal, setConfirmModal] = useState({ 
-    show: false, id: null, actionType: "", name: "", reqType: "" 
+    show: false, id: null, actionType: "", name: "", reqType: "", employeeId: null 
   });
   
 
@@ -83,45 +83,102 @@ const res = await axios.get(url, {
   useEffect(() => { fetchRequests(); }, [token]);
 
   // --- 3. ACTIONS (Approve/Reject Logic) ---
-  const triggerConfirmation = (id, actionType, name, reqType) => {
-    setConfirmModal({ show: true, id, actionType, name, reqType });
+//   const triggerConfirmation = (id, actionType, name, reqType) => {
+//     setConfirmModal({ show: true, id, actionType, name, reqType });
+//   };
+
+//   const handleAction = async () => {
+//     const { id, actionType, reqType } = confirmModal;
+//     setProcessing(true);
+//     try {
+//       let endpoint = "";
+//       let payload = {};
+
+//       // Dynamic URL Routing based on server.js & collection
+//       // if (reqType?.toLowerCase().includes("late")) {
+//       //   endpoint = `http://localhost:5000/api/hr/late/${id}`;
+//       //   payload = { lateStatus: actionType === "approve" ? "approved" : "rejected" };
+//       // } else {
+//       //   endpoint = `http://localhost:5000/api/hr/leave/${id}`;
+//       //   payload = { status: actionType === "approve" ? "Approved" : "Rejected" };
+//       // }
+//        if (reqType?.toLowerCase().includes("late")) {
+//   endpoint =
+//     user?.role === "HR"
+//       ? `http://localhost:5000/api/hr/late/${id}`
+//       : `http://localhost:5000/api/admin/late/${id}`;
+
+//   payload = {
+//     lateStatus: actionType === "approve" ? "approved" : "rejected"
+//   };
+
+// } else {
+//   endpoint =
+//     user?.role === "HR"
+//       ? `http://localhost:5000/api/hr/leave/${id}`
+//       : `http://localhost:5000/api/admin/leave/${id}`;
+
+//   payload = {
+//     status: actionType === "approve" ? "Approved" : "Rejected"
+//   };
+// }
+//       await axios.put(endpoint, payload, {
+//         headers: { Authorization: `Bearer ${token}` }
+//       });
+
+//       toast.success(`Request ${actionType}d successfully!`);
+      
+//       // Update UI state locally
+//       const item = requests.find(r => r._id === id);
+//       if (item) {
+//         setHistory([{ ...item, status: actionType + "d", updatedAt: new Date() }, ...history]);
+//         setRequests(requests.filter(r => r._id !== id));
+//       }
+
+//     } catch (err) {
+//       console.error("Action Error:", err);
+//       toast.error(err.response?.data?.msg || "Operation failed.");
+//     } finally {
+//       setProcessing(false);
+//       setConfirmModal({ show: false, id: null, actionType: "", name: "", reqType: "" });
+//     }
+//   };
+
+// --- 3. ACTIONS (Approve/Reject Logic) ---
+  const triggerConfirmation = (id, actionType, name, reqType, employeeId) => {
+    setConfirmModal({ show: true, id, actionType, name, reqType, employeeId });
   };
 
   const handleAction = async () => {
-    const { id, actionType, reqType } = confirmModal;
+    const { id, actionType, reqType, employeeId } = confirmModal;
     setProcessing(true);
     try {
       let endpoint = "";
       let payload = {};
 
-      // Dynamic URL Routing based on server.js & collection
-      // if (reqType?.toLowerCase().includes("late")) {
-      //   endpoint = `http://localhost:5000/api/hr/late/${id}`;
-      //   payload = { lateStatus: actionType === "approve" ? "approved" : "rejected" };
-      // } else {
-      //   endpoint = `http://localhost:5000/api/hr/leave/${id}`;
-      //   payload = { status: actionType === "approve" ? "Approved" : "Rejected" };
-      // }
-       if (reqType?.toLowerCase().includes("late")) {
-  endpoint =
-    user?.role === "HR"
-      ? `http://localhost:5000/api/hr/late/${id}`
-      : `http://localhost:5000/api/admin/late/${id}`;
+      const reqTypeLower = reqType?.toLowerCase() || "";
 
-  payload = {
-    lateStatus: actionType === "approve" ? "approved" : "rejected"
-  };
+      // 📌 1. LATE REQUEST LOGIC
+      if (reqTypeLower.includes("late")) {
+        endpoint = user?.role === "HR"
+          ? `http://localhost:5000/api/hr/late/${id}`
+          : `http://localhost:5000/api/admin/late/${id}`;
+        payload = { lateStatus: actionType === "approve" ? "approved" : "rejected" };
+      } 
+      // 📌 2. TICKET / HELPDESK LOGIC (Naya Add Kiya)
+      else if (reqTypeLower.includes("ticket") || reqTypeLower.includes("helpdesk")) {
+        endpoint = `http://localhost:5000/api/hr/employees/${employeeId}/tickets/${id}`;
+        // Ticket approve hone par 'in-progress' ya 'resolved' set hoga
+        payload = { status: actionType === "approve" ? "in-progress" : "closed" };
+      } 
+      // 📌 3. LEAVE / HALF-DAY LOGIC (Default)
+      else {
+        endpoint = user?.role === "HR"
+          ? `http://localhost:5000/api/hr/leave/${id}`
+          : `http://localhost:5000/api/admin/leave/${id}`;
+        payload = { status: actionType === "approve" ? "Approved" : "Rejected" };
+      }
 
-} else {
-  endpoint =
-    user?.role === "HR"
-      ? `http://localhost:5000/api/hr/leave/${id}`
-      : `http://localhost:5000/api/admin/leave/${id}`;
-
-  payload = {
-    status: actionType === "approve" ? "Approved" : "Rejected"
-  };
-}
       await axios.put(endpoint, payload, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -140,7 +197,7 @@ const res = await axios.get(url, {
       toast.error(err.response?.data?.msg || "Operation failed.");
     } finally {
       setProcessing(false);
-      setConfirmModal({ show: false, id: null, actionType: "", name: "", reqType: "" });
+      setConfirmModal({ show: false, id: null, actionType: "", name: "", reqType: "", employeeId: null });
     }
   };
 
@@ -217,10 +274,24 @@ const res = await axios.get(url, {
                   )}
                 </div>
               </div>
-              <div className="flex gap-3 w-full md:w-auto shrink-0">
+              {/* <div className="flex gap-3 w-full md:w-auto shrink-0">
                 <button onClick={() => triggerConfirmation(req._id, "reject", (req.employeeName || req.name), (req.type || req.requestType))} className="flex-1 md:flex-none px-6 py-3.5 rounded-2xl bg-gray-50 text-gray-400 text-[10px] font-black uppercase border border-gray-100 hover:bg-red-50 hover:text-red-500 hover:border-red-100 transition-all active:scale-95">Reject</button>
                 <button onClick={() => triggerConfirmation(req._id, "approve", (req.employeeName || req.name), (req.type || req.requestType))} className="flex-1 md:flex-none px-8 py-3.5 rounded-2xl bg-black text-[#D4AF37] text-[10px] font-black uppercase shadow-xl shadow-black/10 hover:shadow-black/20 transition-all active:scale-95">Approve</button>
-              </div>
+              </div> */}
+              <div className="flex gap-3 w-full md:w-auto shrink-0">
+    <button 
+      onClick={() => triggerConfirmation(req._id, "reject", (req.employeeName || req.name), (req.type || req.requestType), (req.employeeId || req.user?._id || req.user))} 
+      className="flex-1 md:flex-none px-6 py-3.5 rounded-2xl bg-gray-50 text-gray-400 text-[10px] font-black uppercase border border-gray-100 hover:bg-red-50 hover:text-red-500 hover:border-red-100 transition-all active:scale-95"
+    >
+      Reject
+    </button>
+    <button 
+      onClick={() => triggerConfirmation(req._id, "approve", (req.employeeName || req.name), (req.type || req.requestType), (req.employeeId || req.user?._id || req.user))} 
+      className="flex-1 md:flex-none px-8 py-3.5 rounded-2xl bg-black text-[#D4AF37] text-[10px] font-black uppercase shadow-xl shadow-black/10 hover:shadow-black/20 transition-all active:scale-95"
+    >
+      Approve
+    </button>
+  </div>
             </div>
           ))
         ) : (
