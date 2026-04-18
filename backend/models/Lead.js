@@ -2,8 +2,8 @@ const mongoose = require('mongoose');
 const { Schema } = mongoose;
 
 const leadSchema = new Schema(
-  {
-    roCode: {
+  {  
+    petrolPumpName: {
       type: String,
       required: true,
     },
@@ -63,6 +63,11 @@ const leadSchema = new Schema(
     followUpDate: Date,
     followUpTime: String,
     address: {
+      type: String,
+      required: true,
+    },
+    
+     district: {
       type: String,
       required: true,
     },
