@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const path = require("path");
 const fs = require("fs");
-
+const Lead= require('../models/Lead')
 const authMiddleware = require("../middleware/auth");
 const leadController = require("../controllers/leadController");
 const upload = require("../middleware/multer");
@@ -22,5 +22,29 @@ router.get("/my-leads", authMiddleware, leadController.getMyLeads);
 router.put("/update-lead", authMiddleware, leadController.updateLead);
 
 router.get("/history/:leadId", authMiddleware, leadController.getLeadHistory);
+// leadRoutes.js
 
+router.get("/order-confirmed-all",authMiddleware , async (req, res) => {
+  const data = await Lead.find({
+    leadStage: "Order Confirmed"
+  }).sort({ createdAt: -1 });
+
+  res.json(data);
+});
+
+router.get("/order-confirmed-my", authMiddleware, async (req, res) => {
+  const data = await Lead.find({
+    assignedTo: req.user.id,
+    leadStage: "Order Confirmed"
+  }).sort({ createdAt: -1 });
+
+  res.json(data);
+});
+
+
+router.delete(
+  "/:id",
+  authMiddleware,
+  leadController.deleteLead
+);
 module.exports = router;

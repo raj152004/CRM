@@ -32,17 +32,12 @@ const Attendance = () => {
     // Jab system live ho jaye, toh `hours >= 0` ko `hours >= 7.5` kar dena.
     if (hours >= 0) return "Present";
 
-    // Original Logic (For Live System):
-    // if (hours >= 7.5) return "Present";
-    // if (hours >= 4) return "Half Day";
-    // return "Absent";
+   
   };
 
-  // ✅ FIX 2: Smart Time Formatter
   const formatTime = (timeStr) => {
     if (!timeStr) return "Not marked";
 
-    // Case A: Agar proper MongoDB date aayi hai
     const date = new Date(timeStr);
     if (!isNaN(date.getTime())) {
       let hour = date.getHours();
@@ -52,7 +47,6 @@ const Attendance = () => {
       return `${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")} ${ampm}`;
     }
 
-    // Case B: Agar '14:30' jaisa text format aaya hai
     if (typeof timeStr === "string" && timeStr.includes(":")) {
       const parts = timeStr.split(":");
       let hour = parseInt(parts[0]);
