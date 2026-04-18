@@ -42,11 +42,11 @@ const Layout = () => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const location = useLocation();
 
-  // ✅ ADDED: State for notification counts
+  //  ADDED: State for notification counts
   const [alertCount, setAlertCount] = useState(0);
   const [requestCount, setRequestCount] = useState(0);
 
-  // ✅ ADDED: Fetch counts from backend
+  //  ADDED: Fetch counts from backend
   useEffect(() => {
     const fetchCounts = async () => {
       try {
@@ -179,14 +179,12 @@ const Layout = () => {
                 <SidebarLink to="/HR" icon={<FaUserTie />} label="Employees" active={isActive("/HR")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/customers" icon={<FaUserShield />} label="Approval" active={isActive("/customers")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/attendance" icon={<FaFingerprint />} label="Attendance Logs" active={isActive("/attendance")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-            
                 <SidebarLink to="/tasks" icon={<FaEdit />} label="Assign Tasks" active={isActive("/tasks")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/payment" icon={<FaMoneyCheckAlt />} label="Payroll (Salary)" active={isActive("/payment")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/Alert" icon={<FaBullhorn />} label="Alert" active={isActive("/Alert")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <div className="border-t border-gray-100 my-2 pt-2"></div>
-            
-                <SidebarLink to="/SalesLeads" icon={<FaUserTie />} label="Leads" active={isActive("/SalesLeads")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                <SidebarLink to="/AssignLead" icon={<FaUserPlus />} label="Assign lead" active={isActive("/AssignLead")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
+                <SidebarLink to="/SalesLeads" icon={<FaTasks />} label="Leads" active={isActive("/SalesLeads")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
+                <SidebarLink to="/AssignLead" icon={<FaTasks />} label="Assign lead" active={isActive("/AssignLead")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
               </div>
             )}
 
@@ -198,7 +196,7 @@ const Layout = () => {
                 <SidebarLink to="/profile" icon={<ImProfile />} label="Profile" active={isActive("/profile")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/HR" icon={<FaUserTie />} label="Employees" active={isActive("/HR")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 
-                {/* ✅ ADDED BADGE TO APPROVAL */}
+                {/*  ADDED BADGE TO APPROVAL */}
                 <SidebarLink to="/customers" icon={<FaUserShield />} label="Approval" badge={requestCount} active={isActive("/customers")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 
                 <SidebarLink to="/attendance" icon={<FaFingerprint />} label="Attendance Logs" active={isActive("/attendance")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
@@ -207,7 +205,7 @@ const Layout = () => {
                 <SidebarLink to="/tasks" icon={<FaEdit />} label="Assign Tasks" active={isActive("/tasks")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/payment" icon={<FaMoneyCheckAlt />} label="Payroll (Salary)" active={isActive("/payment")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 
-                {/* ✅ ADDED BADGE TO ALERT */}
+                {/*  ADDED BADGE TO ALERT */}
                 <SidebarLink to="/Alert" icon={<FaBullhorn />} label="Alert" badge={alertCount} active={isActive("/Alert")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 
                 <div className="border-t border-gray-100 my-2 pt-2"></div>
@@ -225,10 +223,23 @@ const Layout = () => {
                 <p className={`text-[9px] font-black tracking-[0.4em] text-[#D4AF37] mb-4 px-3 ${isCollapsed && !isMobileOpen ? "hidden" : "block"}`}>OPERATIONS</p>
                 <SidebarLink to="/dashboard" icon={<FaTachometerAlt />} label="Overview" active={isActive("/dashboard")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/profile" icon={<ImProfile />} label="Settings" active={isActive("/profile")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                {user?.department === "Sales" && (
-                  <SidebarLink to="/salesLeads" icon={<FaFilter />} label="Sales Leads" active={isActive("/salesLeads")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                )}
-                <SidebarLink to="/tasks" icon={<FaClipboardCheck />} label="Assignments" active={isActive("/tasks")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
+                <SidebarLink
+                    to="/tasks"
+                       icon={<FaClipboardCheck />}
+                       label={user?.department === "Sales" ? "Assign Lead" : "Assignments"}
+                        active={isActive("/tasks")}
+                         isCollapsed={isCollapsed && !isMobileOpen}
+                         onClick={closeMobileMenu}
+                      />
+                       <SidebarLink
+                        to="/confirmed-orders"
+                    icon={<FaClipboardCheck />}
+                       label="Lead"
+                         active={isActive("/confirmed-orders")}
+                             isCollapsed={isCollapsed && !isMobileOpen}
+                       onClick={closeMobileMenu}
+                          /> 
+                
                 <SidebarLink to="/daily-report" icon={<FaFileSignature />} label="Work Report" active={isActive("/daily-report")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 
                 {/* ✅ ADDED BADGE TO ALERT */}
@@ -311,6 +322,7 @@ const Layout = () => {
   );
 };
 
+//  ADDED: Badge logic to the SidebarLink component
 // ✅ Badge logic strictly untouched
 const SidebarLink = ({ to, icon, label, active, isCollapsed, onClick, badge }) => (
   <Link

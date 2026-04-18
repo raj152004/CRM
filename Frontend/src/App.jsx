@@ -17,14 +17,19 @@ import Profile from "./pages/Profile";
 import HR from "./pages/HR";
 import DailyReportPage from "./pages/DailyReport";
 import AdminDailyReport from "./pages/AdminDailyReport";
-import SalesLeadList from "./pages/SalesLeads";
+import SalesLeads from "./pages/SalesLeads";
 import AlertPage from "./pages/AlertPage";
 import SelfAttendance from "./pages/SelfAttendance";
 import Documentation from "./pages/Documentation";
 import Helpdesk from "./pages/Helpdesk";
 import Payment from "./pages/Payment";
 import AssignLead  from "./pages/AssignLead";
+<<<<<<< HEAD
+import OrderConfirmedLeads from "./pages/OrderConfirmedLeads";
+
+=======
 import HRHelpdesk from "./pages/HRHelpdesk";
+>>>>>>> 201d02db1dadb00c56e0b352d5636beb8f028b90
 
 const App = () => {
   const { user, loading } = useAuth();
@@ -62,18 +67,17 @@ const App = () => {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="employees" element={<Employees />} />
             <Route path="HR" element={<HR />} />
-            {/* <Route path="tasks" element={<Tasks />} /> */}
             <Route path="tasks" element={
-  user?.department === "Sales"
-    ? <SalesLeadList />
-    : <Tasks />
-} />
+                user?.department === "Sales"
+                ? <SalesLeads />
+                    : <Tasks />
+                 } />
             <Route path="customers" element={<Approval />} />
             <Route path="employee-report" element={<EmployeeReportPage />} />
             <Route path="daily-report" element={<DailyReportPage />} />
             <Route path="attendance" element={<Attendance />} />
             <Route path="admindailyreport" element={<AdminDailyReport />} />
-            <Route path="salesLeads" element={<SalesLeadList />} />
+            <Route path="salesLeads" element={<SalesLeads />} />
             <Route path="AssignLead" element={<AssignLead />} />
             <Route path="profile" element={<Profile />} />
             <Route path="Alert" element={<AlertPage />} />
@@ -82,6 +86,8 @@ const App = () => {
             <Route path="helpdesk" element={<Helpdesk />} />
             <Route path="payment" element={<Payment />} />
             <Route path="hrhelpdesk" element={<HRHelpdesk />} />
+
+            <Route path="confirmed-orders" element={<OrderConfirmedLeads />} />
 
           </Route>
         </Routes>
