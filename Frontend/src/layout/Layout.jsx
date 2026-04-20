@@ -41,10 +41,6 @@ const Layout = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const location = useLocation();
-<<<<<<< HEAD
-=======
-
->>>>>>> dee2e008632449302a3d66e9a55cf33644fe4ac6
   const [alertCount, setAlertCount] = useState(0);
   const [requestCount, setRequestCount] = useState(0);
 
@@ -58,22 +54,12 @@ const Layout = () => {
           const reqRes = await axios.get("http://localhost:5000/api/hr/requests", {
             headers: { Authorization: `Bearer ${token}` }
           });
-<<<<<<< HEAD
-
-          // Counting all pending requests
-          let pendingCount = 0;
-          if (Array.isArray(reqRes.data)) {
-            pendingCount = reqRes.data.length;
-          } else if (typeof reqRes.data === "object") {
-            pendingCount =
-=======
           
           let pendingCount = 0;
           if (Array.isArray(reqRes.data)) {
             pendingCount = reqRes.data.length; 
           } else if (typeof reqRes.data === "object") {
             pendingCount = 
->>>>>>> dee2e008632449302a3d66e9a55cf33644fe4ac6
               (reqRes.data.leaves?.filter(r => r.status === 'pending').length || 0) +
               (reqRes.data.lateRequests?.filter(r => r.lateStatus === 'pending').length || 0) +
               (reqRes.data.halfDays?.filter(r => r.status === 'pending').length || 0);
@@ -142,10 +128,6 @@ const Layout = () => {
         </button>
       </div>
 
-<<<<<<< HEAD
-      {/* SIDEBAR */}
-=======
->>>>>>> dee2e008632449302a3d66e9a55cf33644fe4ac6
       <aside
         className={`
           fixed inset-y-0 left-0 z-50 transition-all duration-300 ease-in-out border-r border-[#D4AF37]/10
@@ -220,23 +202,6 @@ const Layout = () => {
                 <SidebarLink to="/dashboard" icon={<FaTachometerAlt />} label="Overview" active={isActive("/dashboard")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/profile" icon={<ImProfile />} label="Settings" active={isActive("/profile")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink
-<<<<<<< HEAD
-                  to="/tasks"
-                  icon={<FaClipboardCheck />}
-                  label={user?.department === "Sales" ? "Assign Lead" : "Assignments"}
-                  active={isActive("/tasks")}
-                  isCollapsed={isCollapsed && !isMobileOpen}
-                  onClick={closeMobileMenu}
-                />
-                <SidebarLink
-                  to="/confirmed-orders"
-                  icon={<FaClipboardCheck />}
-                  label="Lead"
-                  active={isActive("/confirmed-orders")}
-                  isCollapsed={isCollapsed && !isMobileOpen}
-                  onClick={closeMobileMenu}
-                />
-=======
                     to="/tasks"
                        icon={<FaClipboardCheck />}
                        label={user?.department === "Sales" ? "Assign Lead" : "Assignments"}
@@ -246,7 +211,6 @@ const Layout = () => {
                       />
                      <SidebarLink to="/confirmed-orders" icon={<FaUserTie />} label="Leads" active={isActive("/confirmed-orders")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
 
->>>>>>> dee2e008632449302a3d66e9a55cf33644fe4ac6
                 <SidebarLink to="/daily-report" icon={<FaFileSignature />} label="Work Report" active={isActive("/daily-report")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/Alert" icon={<FaBell />} label="Alert" badge={alertCount} active={isActive("/Alert")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
 
@@ -259,15 +223,11 @@ const Layout = () => {
             )}
           </nav>
 
-<<<<<<< HEAD
-          <div className={`border-t border-[#F5F5F5] space-y-4 bg-white mt-auto ${isCollapsed && !isMobileOpen ? "p-4" : "p-6"}`}>
-=======
          <div className={`border-t border-[#F5F5F5] space-y-4 bg-white mt-auto ${isCollapsed && !isMobileOpen ? "p-4" : "p-6"}`}>
   
   <div className={`${isCollapsed && !isMobileOpen ? "scale-90 origin-center" : "block"}`}>
     <AttendanceClock isCollapsed={isCollapsed && !isMobileOpen} />
   </div>
->>>>>>> dee2e008632449302a3d66e9a55cf33644fe4ac6
 
             {/* CLOCK WIDGET */}
             <div className={`${isCollapsed && !isMobileOpen ? "scale-90 origin-center" : "block"}`}>
@@ -285,15 +245,6 @@ const Layout = () => {
                   : "w-full gap-3 px-4 py-3 text-red-600 bg-red-50 hover:bg-red-100"
                 }
     `}
-<<<<<<< HEAD
-            >
-
-              <FaSignOutAlt size={isCollapsed && !isMobileOpen ? 18 : 16} className={isCollapsed && !isMobileOpen ? "ml-1" : ""} />
-              {(!isCollapsed || isMobileOpen) && <span>Logout</span>}
-            </button>
-
-          </div>
-=======
   >
     <FaSignOutAlt size={isCollapsed && !isMobileOpen ? 18 : 16} className={isCollapsed && !isMobileOpen ? "ml-1" : ""} />
     
@@ -301,7 +252,6 @@ const Layout = () => {
   </button>
   
 </div>
->>>>>>> dee2e008632449302a3d66e9a55cf33644fe4ac6
 
         </div>
       </aside>
