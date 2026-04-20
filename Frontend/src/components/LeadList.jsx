@@ -32,7 +32,6 @@ const LeadList = ({ refreshFlag }) => {
         <table className="lead-table">
           <thead>
             <tr>
-              <th>RO Code</th>
               <th>Name</th>
               <th>Contact</th>
               <th>Address</th>
