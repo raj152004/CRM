@@ -43,7 +43,7 @@ exports.update = async (req, res) => {
       { $set: updates },
       {
         new: true,
-        runValidators: true, // ✅ important
+        runValidators: true, 
       }
     ).select("-password");
 

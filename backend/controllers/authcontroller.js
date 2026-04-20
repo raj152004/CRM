@@ -3,7 +3,6 @@ const bcrypt = require("bcryptjs");
 const Employee = require("../models/Employee");
 const sendEmail = require("../utils/sendEmail");
 
-// Generate JWT
 const generateToken = (user) => {
   return jwt.sign(
     { id: user._id, department: user.department, role: user.role, email: user.email, phone: user.phone },
@@ -11,8 +10,6 @@ const generateToken = (user) => {
     { expiresIn: "7d" }
   );
 };
-
-// Signup 
 
 exports.signupUser = async (req, res) => {
   const { name, email, password, department, role } = req.body;
@@ -31,10 +28,10 @@ exports.signupUser = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = await Employee.create({ name, email, password: hashedPassword, role, department });
 
-    // ✉️ Plain text fallback
+    
     const text = `Hello ${name},\n\nYou have been added to the CRM system.\nLogin Email: ${email}\nPassword: ${password}\n\nPlease login and update your password and mobile number.`;
 
-    // 💅 HTML version
+    
     const html = `
       <div style="font-family: Arial, sans-serif; padding: 20px;">
         <h2 style="color: #2c3e50;">Welcome to the CRM System, ${name}!</h2>
@@ -59,7 +56,7 @@ exports.signupUser = async (req, res) => {
 
     res.status(201).json({ message: "Employee created and email sent successfully" });
   } catch (err) {
-    console.error("❌ Error during signup:", err.message);
+    console.error(" Error during signup:", err.message);
     res.status(500).json({ message: "Signup error", error: err.message });
   }
 };

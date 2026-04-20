@@ -1,4 +1,3 @@
-// ✅ 1. TODAY ALL REPORTS (Dashboard)
 const Report = require("../models/reportModel");
 const moment = require("moment");
 const Attendance = require("../models/Attendance");
@@ -26,7 +25,6 @@ exports.getTodayReports = async (req, res) => {
 };
 
 
-// ✅ 2. SINGLE USER ALL REPORTS (CLICK USER)
 exports.getUserReports = async (req, res) => {
   try {
     const { userId } = req.params;
@@ -50,7 +48,6 @@ exports.getUserReports = async (req, res) => {
 };
 
 
-// ✅ 3. SEARCH BY NAME
 exports.searchReports = async (req, res) => {
   try {
     const { name } = req.query;
@@ -80,7 +77,6 @@ exports.searchReports = async (req, res) => {
 };
 
 
-// ✅ 4. WEEKLY REPORTS
 exports.getWeeklyReports = async (req, res) => {
   try {
     const end = moment();
@@ -110,7 +106,6 @@ exports.getWeeklyReports = async (req, res) => {
 };
 
 
-// ✅ 5. MONTHLY REPORTS
 exports.getMonthlyReports = async (req, res) => {
   try {
     const month = moment().format("YYYY-MM");
@@ -136,7 +131,6 @@ exports.getMonthlyReports = async (req, res) => {
 };
 
 
-// ✅ 6. COMBINED FILTER (🔥 MOST IMPORTANT)
 exports.getFilteredReports = async (req, res) => {
   try {
     const { name, type } = req.query;
@@ -144,7 +138,6 @@ exports.getFilteredReports = async (req, res) => {
     let userFilter = {};
     let dateFilter = {};
 
-    // 🔍 Name filter
     if (name) {
       const users = await Employee.find({
         name: { $regex: name, $options: "i" }
@@ -152,7 +145,6 @@ exports.getFilteredReports = async (req, res) => {
       userFilter.user = { $in: users.map(u => u._id) };
     }
 
-    // 📅 Date filter
     if (type === "weekly") {
       const start = moment().subtract(7, "days").format("YYYY-MM-DD");
       const end = moment().format("YYYY-MM-DD");

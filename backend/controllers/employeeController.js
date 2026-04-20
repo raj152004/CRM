@@ -1,4 +1,3 @@
-// controllers/employeeController.js
 const Employee = require("../models/Employee");
 const Task = require("../models/Task");
 const Notice = require("../models/Notice");

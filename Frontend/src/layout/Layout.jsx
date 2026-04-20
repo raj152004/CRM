@@ -41,6 +41,10 @@ const Layout = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const location = useLocation();
+<<<<<<< HEAD
+=======
+
+>>>>>>> dee2e008632449302a3d66e9a55cf33644fe4ac6
   const [alertCount, setAlertCount] = useState(0);
   const [requestCount, setRequestCount] = useState(0);
 
@@ -54,6 +58,7 @@ const Layout = () => {
           const reqRes = await axios.get("http://localhost:5000/api/hr/requests", {
             headers: { Authorization: `Bearer ${token}` }
           });
+<<<<<<< HEAD
 
           // Counting all pending requests
           let pendingCount = 0;
@@ -61,6 +66,14 @@ const Layout = () => {
             pendingCount = reqRes.data.length;
           } else if (typeof reqRes.data === "object") {
             pendingCount =
+=======
+          
+          let pendingCount = 0;
+          if (Array.isArray(reqRes.data)) {
+            pendingCount = reqRes.data.length; 
+          } else if (typeof reqRes.data === "object") {
+            pendingCount = 
+>>>>>>> dee2e008632449302a3d66e9a55cf33644fe4ac6
               (reqRes.data.leaves?.filter(r => r.status === 'pending').length || 0) +
               (reqRes.data.lateRequests?.filter(r => r.lateStatus === 'pending').length || 0) +
               (reqRes.data.halfDays?.filter(r => r.status === 'pending').length || 0);
@@ -122,7 +135,6 @@ const Layout = () => {
   return (
     <div className="flex min-h-screen bg-[#F5F5F5] text-black transition-all font-sans">
 
-      {/* MOBILE HEADER BAR */}
       <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-[#F5F5F5]/90 backdrop-blur-md border-b border-[#D4AF37]/20 z-40 flex items-center justify-between px-6 shadow-sm">
         <h2 className="text-xl font-black italic tracking-tighter text-[#D4AF37]">CRM</h2>
         <button onClick={toggleSidebar} className="text-black p-2 bg-white rounded-lg shadow-sm">
@@ -130,7 +142,10 @@ const Layout = () => {
         </button>
       </div>
 
+<<<<<<< HEAD
       {/* SIDEBAR */}
+=======
+>>>>>>> dee2e008632449302a3d66e9a55cf33644fe4ac6
       <aside
         className={`
           fixed inset-y-0 left-0 z-50 transition-all duration-300 ease-in-out border-r border-[#D4AF37]/10
@@ -155,10 +170,8 @@ const Layout = () => {
             </button>
           </div>
 
-          {/* SCROLLABLE MENU SECTION */}
           <nav className="flex-1 overflow-y-auto py-4 px-4 space-y-2 custom-scrollbar">
 
-            {/* ADMIN LINKS */}
             {user?.role === "admin" && (
               <div className="space-y-1">
                 <p className={`text-[9px] font-black tracking-[0.4em] text-[#D4AF37] mb-4 px-3 ${isCollapsed && !isMobileOpen ? "hidden" : "block"}`}>MANAGEMENT</p>
@@ -195,7 +208,7 @@ const Layout = () => {
                 <SidebarLink to="/my-attendance" icon={<FaHistory />} label="Self Attendance" active={isActive("/my-attendance")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/documentation" icon={<FaFolderOpen />} label="Documentation" active={isActive("/documentation")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/HRHelpdesk" icon={<FaHeadset />} label="Support Tickets" active={isActive("/HRHelpdesk")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                <SidebarLink to="/SalesLeads" icon={<FaUserTie />} label="Leads" active={isActive("/SalesLeads")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
+                <SidebarLink to="/confirmed-orders" icon={<FaUserTie />} label="Leads" active={isActive("/confirmed-orders")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/AssignLead" icon={<FaUserPlus />} label="Assign lead" active={isActive("/AssignLead")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
               </div>
             )}
@@ -207,6 +220,7 @@ const Layout = () => {
                 <SidebarLink to="/dashboard" icon={<FaTachometerAlt />} label="Overview" active={isActive("/dashboard")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/profile" icon={<ImProfile />} label="Settings" active={isActive("/profile")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink
+<<<<<<< HEAD
                   to="/tasks"
                   icon={<FaClipboardCheck />}
                   label={user?.department === "Sales" ? "Assign Lead" : "Assignments"}
@@ -222,6 +236,17 @@ const Layout = () => {
                   isCollapsed={isCollapsed && !isMobileOpen}
                   onClick={closeMobileMenu}
                 />
+=======
+                    to="/tasks"
+                       icon={<FaClipboardCheck />}
+                       label={user?.department === "Sales" ? "Assign Lead" : "Assignments"}
+                        active={isActive("/tasks")}
+                         isCollapsed={isCollapsed && !isMobileOpen}
+                         onClick={closeMobileMenu}
+                      />
+                     <SidebarLink to="/confirmed-orders" icon={<FaUserTie />} label="Leads" active={isActive("/confirmed-orders")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
+
+>>>>>>> dee2e008632449302a3d66e9a55cf33644fe4ac6
                 <SidebarLink to="/daily-report" icon={<FaFileSignature />} label="Work Report" active={isActive("/daily-report")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/Alert" icon={<FaBell />} label="Alert" badge={alertCount} active={isActive("/Alert")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
 
@@ -229,14 +254,20 @@ const Layout = () => {
                 <SidebarLink to="/my-attendance" icon={<FaHistory />} label="Self Attendance" active={isActive("/my-attendance")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/documentation" icon={<FaFolderOpen />} label="Documentation" active={isActive("/documentation")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/helpdesk" icon={<FaHeadset />} label="Raise Ticket" active={isActive("/helpdesk")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                <SidebarLink to="/SalesLeads" icon={<FaTasks />} label="Leads" active={isActive("/SalesLeads")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                <SidebarLink to="/FollowUp" icon={<FaBell />} label="Follow Up" active={isActive("/FollowUp")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
               </div>
 
             )}
           </nav>
 
+<<<<<<< HEAD
           <div className={`border-t border-[#F5F5F5] space-y-4 bg-white mt-auto ${isCollapsed && !isMobileOpen ? "p-4" : "p-6"}`}>
+=======
+         <div className={`border-t border-[#F5F5F5] space-y-4 bg-white mt-auto ${isCollapsed && !isMobileOpen ? "p-4" : "p-6"}`}>
+  
+  <div className={`${isCollapsed && !isMobileOpen ? "scale-90 origin-center" : "block"}`}>
+    <AttendanceClock isCollapsed={isCollapsed && !isMobileOpen} />
+  </div>
+>>>>>>> dee2e008632449302a3d66e9a55cf33644fe4ac6
 
             {/* CLOCK WIDGET */}
             <div className={`${isCollapsed && !isMobileOpen ? "scale-90 origin-center" : "block"}`}>
@@ -254,6 +285,7 @@ const Layout = () => {
                   : "w-full gap-3 px-4 py-3 text-red-600 bg-red-50 hover:bg-red-100"
                 }
     `}
+<<<<<<< HEAD
             >
 
               <FaSignOutAlt size={isCollapsed && !isMobileOpen ? 18 : 16} className={isCollapsed && !isMobileOpen ? "ml-1" : ""} />
@@ -261,11 +293,19 @@ const Layout = () => {
             </button>
 
           </div>
+=======
+  >
+    <FaSignOutAlt size={isCollapsed && !isMobileOpen ? 18 : 16} className={isCollapsed && !isMobileOpen ? "ml-1" : ""} />
+    
+    {(!isCollapsed || isMobileOpen) && <span>Logout</span>}
+  </button>
+  
+</div>
+>>>>>>> dee2e008632449302a3d66e9a55cf33644fe4ac6
 
         </div>
       </aside>
 
-      {/* MAIN CONTENT AREA */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
 
         {/* TOP NAVBAR */}

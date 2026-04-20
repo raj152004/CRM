@@ -1,10 +1,6 @@
 const Task = require("../models/Task");
-
-// Admin - Get all tasks
-// Admin - Get all tasks
 exports.getAllTasks = async (req, res) => {
   try {
-    // 🔴 THE FIX: Humne .populate("projectName") yahan se hata diya hai taaki crash na ho
     const tasks = await Task.find().populate("assignedTo", "name email").sort({ createdAt: -1 });
     res.json(tasks);
   } catch (err) {
@@ -13,35 +9,14 @@ exports.getAllTasks = async (req, res) => {
   }
 };
 
-// Admin - Create new task
-// exports.createTask = async (req, res) => {
-//   const { title, description, assignedTo, dueDate, status,projectName } = req.body;
-//   try {
-//     const task = await Task.create({
-//       title,
-//       projectName,
-//       description,
-//       assignedTo,
-//       dueDate,
-//       status,
-//       excelFile: req.file?.path?.replace(/\\/g, "/") || null, // Save uploaded file path
-//     });
-
-//     res.status(201).json({ message: "Task created", task });
-//   } catch (err) {
-//     res.status(500).json({ message: "Error creating task", error: err.message });
-//   }
-// };
-
-// ✅ UPDATED CREATE TASK
 exports.createTask = async (req, res) => {
   const { title, description, assignedTo, dueDate, status, projectName } = req.body;
   
   try {
     const task = await Task.create({
       title,
-      projectName, // Ab yahan text ki jagah ID aayegi frontend se
-      description: description || "No description provided", // ✅ Fallback add kiya
+      projectName, 
+      description: description || "No description provided", 
       assignedTo,
       dueDate,
       status: status || "pending",
@@ -55,7 +30,6 @@ exports.createTask = async (req, res) => {
   }
 };
 
-// Employee - Get tasks assigned to them
 exports.getTasksByEmployee = async (req, res) => {
   try {
     const tasks = await Task.find({ assignedTo: req.user.id });
@@ -65,7 +39,6 @@ exports.getTasksByEmployee = async (req, res) => {
   }
 };
 
-// Employee - Update task status
 exports.updateTaskStatus = async (req, res) => {
   const { taskId } = req.params;
   const { status } = req.body;
@@ -74,7 +47,6 @@ exports.updateTaskStatus = async (req, res) => {
     const task = await Task.findById(taskId);
     if (!task) return res.status(404).json({ message: "Task not found" });
 
-    // Optional: Check if task belongs to employee
     if (task.assignedTo.toString() !== req.user.id)
       return res.status(403).json({ message: "Not authorized to update this task" });
 
@@ -87,7 +59,6 @@ exports.updateTaskStatus = async (req, res) => {
   }
 };
 
-// Admin - Get task status counts
 exports.getTaskStatusCounts = async (req, res) => {
   try {
     const statuses = ["pending", "completed", "delayed"];

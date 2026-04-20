@@ -20,6 +20,7 @@ const LeadUploadForm = ({ onLeadAdded }) => {
   const [salesEmployees, setSalesEmployees] = useState([]);
   const [excelFile, setExcelFile] = useState(null);
 
+  
   useEffect(() => {
     const fetchSalesEmployees = async () => {
       try {
@@ -43,25 +44,43 @@ const LeadUploadForm = ({ onLeadAdded }) => {
     setExcelFile(e.target.files[0]);
   };
 
+  
   const handleExcelUpload = async () => {
-    if (!assignedTo) return toast.error("Select employee first");
-    if (!excelFile) return toast.error("Select Excel file");
+  if (!assignedTo) return toast.error("Select employee");
+  if (!excelFile) return toast.error("Select Excel file");
 
-    const formData = new FormData();
-    formData.append("excelFile", excelFile);
-    formData.append("assignedTo", assignedTo);
+  const formData = new FormData();
+  formData.append("excelFile", excelFile);
+  formData.append("assignedTo", assignedTo);
 
-    try {
-      const token = localStorage.getItem("token");
-      await axios.post("/api/lead/upload-excel", formData, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      toast.success("Bulk Leads Dispatched Successfully");
-      setExcelFile(null);
-    } catch (err) {
-      toast.error(err.response?.data?.error || "Upload failed");
-    }
-  };
+  try {
+    const token = localStorage.getItem("token");
+
+    const res = await axios.post(
+      "/api/lead/upload-excel",
+      formData,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
+    toast.success(res.data.message);
+    setExcelFile(null);
+
+  } catch (err) {
+    console.log(err);
+    console.log(err.response?.data);
+
+    toast.error(
+      err.response?.data?.error ||
+      err.message ||
+      "Upload failed"
+    );
+  }
+};
 
   const handleSubmit = async (e) => {
     e.preventDefault();
