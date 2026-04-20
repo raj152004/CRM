@@ -11,6 +11,4 @@ const {
 
 router.post("/", auth, applyLeave);
 router.post("/halfday", auth, applyHalfDay);
-// router.put("/leave/:id", auth, updateLeaveStatus);
-
 module.exports = router;

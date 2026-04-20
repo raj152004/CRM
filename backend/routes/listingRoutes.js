@@ -3,35 +3,16 @@ const Listing = require('../models/Listing');
 
 const router = express.Router();
 
-// Create a new listing
-// router.post('/', async (req, res) => {
-//     try {
-//         const { category, name } = req.body;
-
-//         if (!category || !name) {
-//             return res.status(400).json({ message: "All fields are required" });
-//         }
-
-//         const listing = new Listing({ category, name });
-//         await listing.save();
-
-//         res.status(201).json(listing);
-//     } catch (error) {
-//         res.status(500).json({ message: error.message });
-//     }
-// });
 router.post('/', async (req, res) => {
   try {
     const { category, name } = req.body;
 
-    // Validation
     if (!category || !name) {
       return res.status(400).json({
         message: "All fields are required"
       });
     }
 
-    // Create new listing
     const listing = new Listing({
       category,
       name
@@ -39,7 +20,6 @@ router.post('/', async (req, res) => {
 
     await listing.save();
 
-    // Success response
     res.status(201).json(listing);
 
   } catch (error) {
@@ -49,7 +29,6 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Get listings by category
 router.get('/:category', async (req, res) => {
     try {
         const categoryRegex = new RegExp(`^${req.params.category}$`, 'i');

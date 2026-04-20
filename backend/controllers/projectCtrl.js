@@ -1,6 +1,5 @@
 const Project = require("../models/Project");
 
-// ✅ Sabhi Projects ko fetch karne ke liye
 exports.getAllProjects = async (req, res) => {
   try {
     const projects = await Project.find().sort({ createdAt: -1 });
@@ -10,12 +9,10 @@ exports.getAllProjects = async (req, res) => {
   }
 };
 
-// ✅ Naya Project create karne ke liye
 exports.createProject = async (req, res) => {
   try {
     const { name, title, details } = req.body;
 
-    // Check agar project name pehle se hai
     const existingProject = await Project.findOne({ name });
     if (existingProject) {
       return res.status(400).json({ msg: "Is naam ka project pehle se bana hua hai" });
@@ -42,7 +39,7 @@ exports.getAllTasks = async (req, res) => {
   try {
     const tasks = await Task.find()
       .populate("assignedTo", "name email")
-      .populate("project", "name title");  // 🔥 project details
+      .populate("project", "name title");  
 
     res.json(tasks);
   } catch (err) {

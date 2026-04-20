@@ -10,23 +10,14 @@ const upload = require("../middleware/multer");
 
 console.log("✅ Task routes loaded");
 
-// Admin: Get all tasks
 router.get("/", protect, isAdmin, taskController.getAllTasks);
 
-// Admin: Create a new task
-// Dhyan de: Yahan upload.single("excelFile") lagana zaroori hai taaki FormData read ho sake
 router.post("/", protect, isAdmin, upload.single("excelFile"), taskController.createTask);
 
-// Employee: Get tasks assigned to them
 router.get("/my", protect, taskController.getTasksByEmployee);
 
-// Employee: Update task status
 router.put("/:taskId/status", protect, taskController.updateTaskStatus);
 router.get("/project-employees", protect, taskController.getProjectWiseEmployees);
-
-
-
-// routes/taskRoutes.js
 router.get('/count', async (req, res) => {
   try {
     const count = await Task.countDocuments();
@@ -41,7 +32,7 @@ router.get('/recent', async (req, res) => {
     const recentTasks = await Task.find()
       .sort({ createdAt: -1 })
       .limit(5)
-      .populate('assignedTo', 'name'); // optional, if you store references
+      .populate('assignedTo', 'name'); 
     res.json(recentTasks);
   } catch (err) {
     res.status(500).json({ error: 'Server Error' });
@@ -59,7 +50,6 @@ router.delete("/:id", async (req, res) => {
 
 router.get("/employee/:employeeId", protect, async (req, res) => {
   try {
-    // Ensure employee can only access their own tasks
     if (req.user.role !== "employee" || req.user.id !== req.params.employeeId) {
       return res.status(403).json({ error: "Unauthorized" });
     }
@@ -71,7 +61,6 @@ router.get("/employee/:employeeId", protect, async (req, res) => {
   }
 });
 
-// Employees Task Routes
 
 router.get("/my/status-summary", protect, async (req, res) => {
   try {
@@ -91,7 +80,6 @@ router.get("/my/status-summary", protect, async (req, res) => {
       },
     ]);
 
-    // Transform aggregation result into desired format
     const summary = {
       pending: 0,
       completed: 0,

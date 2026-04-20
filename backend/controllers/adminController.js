@@ -3,16 +3,12 @@ const User = require("../models/User");
 const Leave = require("../models/Leave");
 const Employee = require("../models/Employee");
 const Attendance = require("../models/Attendance");
-
-
-
-// POST /api/admin/add-employee
 const addEmployee = async (req, res) => {
   const { name, email, password ,role,department} = req.body;
 
   try {
-    // Check for existing user
-    const existingUser = await Employee.findOne({ email });
+   
+      const existingUser = await Employee.findOne({ email });
     if (existingUser) {
       return res.status(409).json({ message: "Employee already exists" });
     }
@@ -36,8 +32,8 @@ const addEmployee = async (req, res) => {
   }
 };
 const updateLeaveStatus = async (req, res) => {
-  const { id } = req.params; // leave id
-  const { status } = req.body; // Approved / Rejected
+  const { id } = req.params; 
+  const { status } = req.body; 
 
   try {
     console.log("ID:", req.params.id);
@@ -65,7 +61,6 @@ const updateLeaveStatus = async (req, res) => {
 
 const getAdminRequests = async (req, res) => {
   try {
-    // ✅ ONLY HR REQUESTS
     const leaves = await Leave.find({
       createdByRole: "HR"
     }).sort({ createdAt: -1 });
@@ -75,15 +70,14 @@ const getAdminRequests = async (req, res) => {
       lateStatus: { $in: ["pending", "approved", "rejected"] },
     }).sort({ createdAt: -1 });
 
-    // Format leaves
-    const formattedLeaves = leaves.map(l => ({
+     const formattedLeaves = leaves.map(l => ({
       ...l._doc,
       type: l.type || "Leave",
       employeeName: l.name || "HR",
       status: l.status
     }));
 
-    // Format late
+   
     const formattedLate = lateRequests.map(late => ({
       ...late._doc,
       type: "Late Entry",
@@ -97,30 +91,6 @@ const getAdminRequests = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
-// exports.updateAdminLeaveStatus = async (req, res) => {
-//   try {
-//     const { status } = req.body;
-
-//     const leave = await Leave.findById(req.params.id);
-
-//     if (!leave) {
-//       return res.status(404).json({ msg: "Leave not found" });
-//     }
-
-//     // ❌ Admin only HR requests approve kare
-//     if (leave.createdByRole !== "HR") {
-//       return res.status(403).json({ msg: "Only HR requests allowed" });
-//     }
-
-//     leave.status = status;
-//     await leave.save();
-
-//     res.json({ msg: `Leave ${status} by Admin`, leave });
-
-//   } catch (err) {
-//     res.status(500).json({ error: err.message });
-//   }
-// };
 
 const updateAdminLateStatus = async (req, res) => {
   try {
@@ -132,7 +102,7 @@ const updateAdminLateStatus = async (req, res) => {
       return res.status(404).json({ msg: "Request not found" });
     }
 
-    // ❌ Only HR requests
+  
     if (attendance.createdByRole !== "HR") {
       return res.status(403).json({ msg: "Only HR requests allowed" });
     }
@@ -146,7 +116,7 @@ const updateAdminLateStatus = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
-// module.exports = { addEmployee,updateLeaveStatus };
+
 module.exports = {
   addEmployee,
   updateLeaveStatus,

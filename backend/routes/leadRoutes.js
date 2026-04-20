@@ -22,7 +22,6 @@ router.get("/my-leads", authMiddleware, leadController.getMyLeads);
 router.put("/update-lead", authMiddleware, leadController.updateLead);
 
 router.get("/history/:leadId", authMiddleware, leadController.getLeadHistory);
-// leadRoutes.js
 
 router.get("/order-confirmed-all",authMiddleware , async (req, res) => {
   const data = await Lead.find({
