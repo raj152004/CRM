@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-=======
 // import LeadFormModal from "../pages/LeadFormModal";
 // import React, { useEffect, useState } from "react";
 // import axios from "axios";
@@ -465,7 +463,6 @@
 // export default SalesLeads;
 
 
->>>>>>> dee2e008632449302a3d66e9a55cf33644fe4ac6
 import LeadFormModal from "../pages/LeadFormModal";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
