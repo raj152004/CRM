@@ -24,45 +24,46 @@
 //   };
 
 //   const handleSubmit = async () => {
-//     try {
-//       const token = localStorage.getItem("token");
-//       if (!form.leadType || !form.leadStatus) {
-//         toast.error("Please select Lead Type and Lead Status");
-//         return;
+//   try {
+//     const token = localStorage.getItem("token");
+//     if (!form.leadType || !form.leadStatus) {
+//    toast.error("Please select Lead Type and Lead Status");
+//    return;
+// }
+
+//     const payload = {
+//       leadId: lead._id,
+//       leadType: form.leadType,
+//       callStatus: form.callStatus,
+//       leadStage: form.leadStage,
+//       leadStatus: form.leadStatus,
+//       followUpDate: form.followUpDate,
+//       followUpTime: form.followUpTime,
+//       // remarks: lead.description || "",
+//       remarks: form.remarks
+//     };
+
+//     console.log("Sending Data:", payload); // ✅ debug
+
+//     const res = await axios.put(
+//       "/api/lead/update-lead",
+//       payload,
+//       {
+//         headers: { Authorization: `Bearer ${token}` },
 //       }
+//     );
 
-//       const payload = {
-//         leadId: lead._id,
-//         leadType: form.leadType,
-//         callStatus: form.callStatus,
-//         leadStage: form.leadStage,
-//         leadStatus: form.leadStatus,
-//         followUpDate: form.followUpDate,
-//         followUpTime: form.followUpTime,
-//         remarks: form.remarks
-//       };
+//     console.log("Response:", res.data); // ✅ debug
 
-//       console.log("Sending Data:", payload);
+//     toast.success("Lead Updated 🚀");
+//     onUpdate();
+//     onClose();
 
-//       const res = await axios.put(
-//         "/api/lead/update-lead",
-//         payload,
-//         {
-//           headers: { Authorization: `Bearer ${token}` },
-//         }
-//       );
-
-//       console.log("Response:", res.data);
-
-//       toast.success("Lead Updated 🚀");
-//       onUpdate();
-//       onClose();
-
-//     } catch (err) {
-//       console.error("ERROR:", err.response?.data || err.message);
-//       toast.error("Update failed ❌");
-//     }
-//   };
+//   } catch (err) {
+//     console.error("ERROR:", err.response?.data || err.message);
+//     toast.error("Update failed ❌");
+//   }
+// };
 //   if (!open) return null;
 
 //   return (
@@ -350,7 +351,7 @@ const LeadFormModal = ({ open, onClose, lead, onUpdate }) => {
 
             {/* Call Status */}
             <div>
-              <label className={labelStyle}>Engagement</label>
+              <label className={labelStyle}>Call Status</label>
               <select name="callStatus" value={form.callStatus} onChange={handleChange} className={inputStyle}>
                 <option value="">Select Status</option>
                 <option>Not Called Yet</option>
@@ -364,168 +365,26 @@ const LeadFormModal = ({ open, onClose, lead, onUpdate }) => {
               </select>
             </div>
 
-            {/* NESTED PROJECT SECTION */}
-            {form.leadType === "Project" && (
-              <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#FDFBF5] p-4 rounded-2xl border border-[#D4AF37]/10 border-dashed animate-slide-up">
-
-                {/* 1. Project Type Dropdown */}
-                <div>
-                  <label className="text-[9px] font-black text-[#B8860B] uppercase mb-1 block">Project Type</label>
-                  <select
-                    name="projectType"
-                    value={form.projectType}
-                    onChange={handleChange}
-                    className={inputStyle}
-                  >
-                    <option value="">Select Project</option>
-                    <option value="Architecture Planning">Architecture Planning</option>
-                    <option value="Pre Engineered Building">Pre Engineered Building</option>
-                    <option value="Fuel Station Canopies">Fuel Station Canopies</option>
-                    <option value="Pre Engineered Houses">Pre Engineered Houses</option>
-                    <option value="Solar Energy Solutions">Solar Energy Solutions</option>
-                    <option value="Civil Construction">Civil Construction</option>
-                    <option value="">Others</option>
-
-
-                  </select>
-                </div>
-
-                {/* 2. Dynamic Phase Dropdown */}
-                {form.projectType && (
-                  <div className="animate-fade-in">
-                    <label className="text-[9px] font-black text-[#B8860B] uppercase mb-1 block">Project Phase</label>
-                    <select
-                      name="projectSubCategory"
-                      value={form.projectSubCategory}
-                      onChange={handleChange}
-                      className={inputStyle}
-                    >
-                      <option value="">Select Phase</option>
-
-                      {form.projectType === "Architecture Planning" && (
-                        <>
-                          <option value="Industrial Project Planning">Industrial Project Planning</option>
-                          <option value="Commercial Building Desion">Commercial Building Desion</option>
-                          <option value="Residential Architecture">Residential Architecture</option>
-                        </>
-                      )}
-
-                      {form.projectType === "Pre Engineered Building" && (
-                        <>
-                          <option value="Custom PEB Desion">Custom PEB Desion</option>
-                          <option value="Industrial Warehouse">Industrial Warehouse</option>
-                          <option value="Factory Building">Factory Building</option>
-                        </>
-                      )}
-
-                      {form.projectType === "Fuel Station Canopies" && (
-                        <>
-                          <option value="BPCL/HPCL/IOCL Canopies">BPCL/HPCL/IOCL Canopies</option>
-                          <option value="Paver Block Work">Paver Block Work</option>
-                          <option value="Canopy Foundation">Canopy Foundation</option>
-                        </>
-                      )}
-                      {form.projectType === "Pre Engineered Houses" && (
-                        <>
-                          <option value="Custom House Plan">Custom House Plan</option>
-                          <option value="LGFS Structure">LGFS Structure</option>
-                          <option value="Interior Work">Interior Work</option>
-                        </>
-                      )}
-                      {form.projectType === "Solar Energy Solutions" && (
-                        <>
-                          <option value="On Grid System">On Grid System</option>
-                          <option value="Off Grid System">Off Grid System</option>
-                          <option value="Rooftop Solar">Rooftop Solar</option>
-                        </>
-                      )}
-                      {form.projectType === "Civil Construction" && (
-                        <>
-                          <option value="Petrol Pump Construction">Petrol Pump Construction</option>
-                          <option value="Industrial Building">Industrial Building</option>
-                          <option value="Commercial Projects">Commercial Projects</option>
-                        </>
-                      )}
-
-                    </select>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* NESTED PRODUCT SECTION */}
-            {form.leadType === "Product" && (
-              <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#FDFBF5] p-4 rounded-2xl border border-[#D4AF37]/10 border-dashed animate-slide-up">
-
-                {/* 1. Product Line Dropdown */}
-                <div>
-                  <label className="text-[9px] font-black text-[#B8860B] uppercase mb-1 block">Product Line</label>
-                  <select
-                    name="productType"
-                    value={form.productType}
-                    onChange={handleChange}
-                    className={inputStyle}
-                  >
-                    <option value="">Select Product</option>3
-                    <option value="Electrical Panel">Electrical Panel</option>
-                    <option value="Air Compressor">Air Compressor</option>
-                    <option value="Water Cooler">Water Cooler</option>
-                    <option value="Fuel Dispenser">Fuel Dispenser</option>
-                    <option value="Uniform">Uniform</option>
-                    <option value="First Safety">First Safety</option>
-                    <option value="Lights">Lights</option>
-                    <option value="Generator">Generator</option>
-                    <option value="Testing Kit">Testing Kit</option>
-                    <option value="Security Device">Security Device</option>
-                    <option value="Accessories">Accessories</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-
-                {/* 2. Dynamic Variant Dropdown */}
-                {form.productType && (
-                  <div className="animate-fade-in">
-                    <label className="text-[9px] font-black text-[#B8860B] uppercase mb-1 block">Specific Variant</label>
-                    <select
-                      name="productVariant"
-                      value={form.productVariant}
-                      onChange={handleChange}
-                      className={inputStyle}
-                    >
-                      <option value="">Select Variant</option>
-
-                      {form.productType === "Electrical Panel" && (
-                        <>
-                          <option value="63 AMP">63 AMP</option>
-                          <option value="100 AMP">100 AMP</option>
-                          <option value="125 AMP">125 AMP</option>
-                        </>
-                      )}
-
-                      {form.productType === "Air Compressor" && (
-                        <>
-                          <option value="1 HP">1 HP</option>
-                          <option value="2 HP">2 HP</option>
-                          <option value="3 HP">3 HP</option>
-                        </>
-                      )}
-
-                      {form.productType === "Water Cooler" && (
-                        <>
-                          <option value="40/80 SS">40L Storage / 80L Cooling (Small RO)</option>
-                          <option value="60/120 SS">60L Storage / 120L Cooling (Standard)</option>
-                          <option value="150/150 SS">150L Storage / 150L Cooling (Heavy Duty)</option>
-                          <option value="Drinking Fountain">SS Drinking Water Fountain (Tap Type)</option>
-                          <option value="Online Chiller">Online Water Chiller (High Flow)</option>
-                          <option value="RO + Cooler Combo">Industrial RO + Water Cooler Integrated</option>
-                        </>
-                      )}
-
-                    </select>
-                  </div>
-                )}
-              </div>
-            )}
+            <div>
+              <label className="text-xs font-bold text-gray-600">
+               Lead Stage
+             </label>
+               <select
+                name="leadStage"
+                value={form.leadStage}
+                onChange={handleChange}
+                className="mt-1 w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-[#D4AF37]"
+              >
+                <option value="">Select</option>
+                <option>New</option>
+                <option>Contacted</option>
+                <option>Requirement Understood</option>
+                <option>Follow-up Needed</option>
+                <option>Order Confirmed</option>
+                <option>Closed Won</option>
+                <option>Closed Lost</option>
+              </select>
+            </div>
 
             
 
@@ -694,9 +553,9 @@ const LeadFormModal = ({ open, onClose, lead, onUpdate }) => {
 
             {/* Lead Status */}
             <div>
-              <label className={labelStyle}>Priority</label>
+              <label className={labelStyle}>lead Status</label>
               <select name="leadStatus" value={form.leadStatus} onChange={handleChange} className={inputStyle}>
-                <option value="">Select Priority</option>
+                <option value="">Select lead Status </option>
                 <option>Hot</option>
                 <option>Warm</option>
                 <option>Cold</option>
