@@ -1,4 +1,3 @@
-// src/pages/Register.jsx
 import { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -14,7 +13,7 @@ export default function Register() {
     e.preventDefault();
     try {
       const { data } = await axios.post("http://localhost:5000/api/auth/register", form);
-      login(data); // Automatically log in after register
+      login(data);
       navigate("/dashboard");
     } catch (err) {
       setError(err.response?.data?.error || "Registration failed");

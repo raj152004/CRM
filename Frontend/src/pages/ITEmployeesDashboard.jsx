@@ -35,12 +35,10 @@ const ITEmployeeDashboard = () => {
     const { data } = await axios.get("/api/attendance/my", {
       headers: { Authorization: `Bearer ${token}` },
     });
-    setAttendanceData(data); // Expected: [{ date: '2025-08-01', status: 'Present' }, ...]
+    setAttendanceData(data);
   };
 
   const totalTasks = statusSummary.pending + statusSummary.completed + statusSummary.delayed;
-
-  // Attendance Graph Data
   const attendanceChartData = {
     labels: attendanceData.map(a => a.date),
     datasets: [
@@ -54,7 +52,6 @@ const ITEmployeeDashboard = () => {
     ]
   };
 
-  // Performance Chart Data
   const performanceData = {
     labels: ["Completed", "Pending", "Delayed"],
     datasets: [

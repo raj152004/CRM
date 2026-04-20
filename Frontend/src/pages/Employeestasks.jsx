@@ -70,7 +70,6 @@ const TasksPage = () => {
       </div>
 
       <div className="max-w-6xl mx-auto">
-        {/* --- MOBILE VIEW: Cards (Visible only on small screens) --- */}
         <div className="block sm:hidden space-y-4">
           {tasks.length > 0 ? (
             tasks.map((task) => (
@@ -123,8 +122,7 @@ const TasksPage = () => {
             <p className="text-center text-gray-400 italic text-xs py-10">No live tasks assigned.</p>
           )}
         </div>
-
-        {/* --- DESKTOP VIEW: Table (Hidden on small screens) --- */}
+        
         <div className="hidden sm:block bg-white rounded-2xl shadow-sm border border-[#D4AF37]/10 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">

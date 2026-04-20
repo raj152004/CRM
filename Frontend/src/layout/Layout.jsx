@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Outlet, Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import axios from "axios"; // ✅ Added axios for API calls
+import axios from "axios";
 import {
   FaTachometerAlt,
   FaUsers,
@@ -41,37 +41,26 @@ const Layout = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const location = useLocation();
-
-  //  ADDED: State for notification counts
   const [alertCount, setAlertCount] = useState(0);
   const [requestCount, setRequestCount] = useState(0);
 
-  //  ADDED: Fetch counts from backend
   useEffect(() => {
     const fetchCounts = async () => {
       try {
         const token = localStorage.getItem("token");
         if (!token) return;
 
-        // 1. Fetch Alerts Count
-        // const noticeRes = await axios.get("http://localhost:5000/api/notices", {
-        //   headers: { Authorization: `Bearer ${token}` }
-        // });
-        // setAlertCount(noticeRes.data.length || 0);
-
-        // 2. Fetch Pending Approvals Count (Only for HR)
         if (user?.role === "HR") {
           const reqRes = await axios.get("http://localhost:5000/api/hr/requests", {
             headers: { Authorization: `Bearer ${token}` }
           });
-          
-          // Counting all pending requests (Leaves, Late, Halfdays) safely
+
+          // Counting all pending requests
           let pendingCount = 0;
           if (Array.isArray(reqRes.data)) {
-            pendingCount = reqRes.data.length; // If backend returns simple array
+            pendingCount = reqRes.data.length;
           } else if (typeof reqRes.data === "object") {
-            // If backend returns object with different arrays
-            pendingCount = 
+            pendingCount =
               (reqRes.data.leaves?.filter(r => r.status === 'pending').length || 0) +
               (reqRes.data.lateRequests?.filter(r => r.lateStatus === 'pending').length || 0) +
               (reqRes.data.halfDays?.filter(r => r.status === 'pending').length || 0);
@@ -84,7 +73,7 @@ const Layout = () => {
     };
 
     fetchCounts();
-    const interval = setInterval(fetchCounts, 10000); 
+    const interval = setInterval(fetchCounts, 10000);
     return () => clearInterval(interval);
   }, [user]);
 
@@ -141,7 +130,7 @@ const Layout = () => {
         </button>
       </div>
 
-      {/* SIDEBAR (STICKY) */}
+      {/* SIDEBAR */}
       <aside
         className={`
           fixed inset-y-0 left-0 z-50 transition-all duration-300 ease-in-out border-r border-[#D4AF37]/10
@@ -150,7 +139,6 @@ const Layout = () => {
           ${isMobileOpen ? "translate-x-0 w-full" : "-translate-x-full lg:translate-x-0"}
         `}
       >
-        {/* 🔥 FIX: Changed h-full to h-screen flex flex-col to push footer to bottom */}
         <div className="flex flex-col h-screen shadow-2xl lg:shadow-none bg-white">
 
           <div className={`h-24 flex-shrink-0 flex items-center ${isCollapsed && !isMobileOpen ? "justify-center" : "justify-between px-6"} border-b border-[#F5F5F5]`}>
@@ -195,19 +183,14 @@ const Layout = () => {
                 <SidebarLink to="/dashboard" icon={<FaTachometerAlt />} label="Dashboard" active={isActive("/dashboard")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/profile" icon={<ImProfile />} label="Profile" active={isActive("/profile")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/HR" icon={<FaUserTie />} label="Employees" active={isActive("/HR")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                
-                {/*  ADDED BADGE TO APPROVAL */}
                 <SidebarLink to="/customers" icon={<FaUserShield />} label="Approval" badge={requestCount} active={isActive("/customers")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                
                 <SidebarLink to="/attendance" icon={<FaFingerprint />} label="Attendance Logs" active={isActive("/attendance")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/daily-report" icon={<FaFileInvoice />} label="Daily-Report" active={isActive("/daily-report")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/employee-report" icon={<FaChartBar />} label="Employee-Report" active={isActive("/employee-report")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/tasks" icon={<FaEdit />} label="Assign Tasks" active={isActive("/tasks")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/payment" icon={<FaMoneyCheckAlt />} label="Payroll (Salary)" active={isActive("/payment")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                
-                {/*  ADDED BADGE TO ALERT */}
                 <SidebarLink to="/Alert" icon={<FaBullhorn />} label="Alert" badge={alertCount} active={isActive("/Alert")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                
+
                 <div className="border-t border-gray-100 my-2 pt-2"></div>
                 <SidebarLink to="/my-attendance" icon={<FaHistory />} label="Self Attendance" active={isActive("/my-attendance")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/documentation" icon={<FaFolderOpen />} label="Documentation" active={isActive("/documentation")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
@@ -224,27 +207,24 @@ const Layout = () => {
                 <SidebarLink to="/dashboard" icon={<FaTachometerAlt />} label="Overview" active={isActive("/dashboard")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/profile" icon={<ImProfile />} label="Settings" active={isActive("/profile")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink
-                    to="/tasks"
-                       icon={<FaClipboardCheck />}
-                       label={user?.department === "Sales" ? "Assign Lead" : "Assignments"}
-                        active={isActive("/tasks")}
-                         isCollapsed={isCollapsed && !isMobileOpen}
-                         onClick={closeMobileMenu}
-                      />
-                       <SidebarLink
-                        to="/confirmed-orders"
-                    icon={<FaClipboardCheck />}
-                       label="Lead"
-                         active={isActive("/confirmed-orders")}
-                             isCollapsed={isCollapsed && !isMobileOpen}
-                       onClick={closeMobileMenu}
-                          /> 
-                
+                  to="/tasks"
+                  icon={<FaClipboardCheck />}
+                  label={user?.department === "Sales" ? "Assign Lead" : "Assignments"}
+                  active={isActive("/tasks")}
+                  isCollapsed={isCollapsed && !isMobileOpen}
+                  onClick={closeMobileMenu}
+                />
+                <SidebarLink
+                  to="/confirmed-orders"
+                  icon={<FaClipboardCheck />}
+                  label="Lead"
+                  active={isActive("/confirmed-orders")}
+                  isCollapsed={isCollapsed && !isMobileOpen}
+                  onClick={closeMobileMenu}
+                />
                 <SidebarLink to="/daily-report" icon={<FaFileSignature />} label="Work Report" active={isActive("/daily-report")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                
-                {/* ✅ ADDED BADGE TO ALERT */}
                 <SidebarLink to="/Alert" icon={<FaBell />} label="Alert" badge={alertCount} active={isActive("/Alert")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
-                
+
                 <div className="border-t border-gray-100 my-2 pt-2"></div>
                 <SidebarLink to="/my-attendance" icon={<FaHistory />} label="Self Attendance" active={isActive("/my-attendance")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/documentation" icon={<FaFolderOpen />} label="Documentation" active={isActive("/documentation")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
@@ -252,38 +232,35 @@ const Layout = () => {
                 <SidebarLink to="/SalesLeads" icon={<FaTasks />} label="Leads" active={isActive("/SalesLeads")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
                 <SidebarLink to="/FollowUp" icon={<FaBell />} label="Follow Up" active={isActive("/FollowUp")} isCollapsed={isCollapsed && !isMobileOpen} onClick={closeMobileMenu} />
               </div>
-              
+
             )}
           </nav>
 
-          {/* 🔥 FIX: FIXED FOOTER FOR CLOCK AND LOGOUT (Ye nav se bahar aa gaya hai) */}
-         <div className={`border-t border-[#F5F5F5] space-y-4 bg-white mt-auto ${isCollapsed && !isMobileOpen ? "p-4" : "p-6"}`}>
-  
-  {/* CLOCK WIDGET */}
-  <div className={`${isCollapsed && !isMobileOpen ? "scale-90 origin-center" : "block"}`}>
-    <AttendanceClock isCollapsed={isCollapsed && !isMobileOpen} />
-  </div>
+          <div className={`border-t border-[#F5F5F5] space-y-4 bg-white mt-auto ${isCollapsed && !isMobileOpen ? "p-4" : "p-6"}`}>
 
-  {/* LOGOUT BUTTON */}
-  <button
-    onClick={() => { logout(); closeMobileMenu(); }}
-    title="Logout"
-    className={`
+            {/* CLOCK WIDGET */}
+            <div className={`${isCollapsed && !isMobileOpen ? "scale-90 origin-center" : "block"}`}>
+              <AttendanceClock isCollapsed={isCollapsed && !isMobileOpen} />
+            </div>
+
+            {/* LOGOUT BUTTON */}
+            <button
+              onClick={() => { logout(); closeMobileMenu(); }}
+              title="Logout"
+              className={`
       flex items-center justify-center rounded-xl transition-all duration-300 font-black uppercase text-[10px] tracking-widest active:scale-95
-      ${isCollapsed && !isMobileOpen 
-        ? "w-10 h-10 mx-auto text-red-500 bg-red-50 hover:bg-red-500 hover:text-white shadow-sm" // Collapsed State: Chota square button
-        : "w-full gap-3 px-4 py-3 text-red-600 bg-red-50 hover:bg-red-100" // Expanded State: Bada button
-      }
+      ${isCollapsed && !isMobileOpen
+                  ? "w-10 h-10 mx-auto text-red-500 bg-red-50 hover:bg-red-500 hover:text-white shadow-sm"
+                  : "w-full gap-3 px-4 py-3 text-red-600 bg-red-50 hover:bg-red-100"
+                }
     `}
-  >
-    {/* Icon thoda visually center karne ke liye collapsed mein size badhaya hai */}
-    <FaSignOutAlt size={isCollapsed && !isMobileOpen ? 18 : 16} className={isCollapsed && !isMobileOpen ? "ml-1" : ""} />
-    
-    {/* Text sirf tab dikhega jab expanded ho */}
-    {(!isCollapsed || isMobileOpen) && <span>Logout</span>}
-  </button>
-  
-</div>
+            >
+
+              <FaSignOutAlt size={isCollapsed && !isMobileOpen ? 18 : 16} className={isCollapsed && !isMobileOpen ? "ml-1" : ""} />
+              {(!isCollapsed || isMobileOpen) && <span>Logout</span>}
+            </button>
+
+          </div>
 
         </div>
       </aside>
@@ -322,8 +299,6 @@ const Layout = () => {
   );
 };
 
-//  ADDED: Badge logic to the SidebarLink component
-// ✅ Badge logic strictly untouched
 const SidebarLink = ({ to, icon, label, active, isCollapsed, onClick, badge }) => (
   <Link
     to={to}
@@ -335,7 +310,6 @@ const SidebarLink = ({ to, icon, label, active, isCollapsed, onClick, badge }) =
       <span className={`text-xl transition-transform group-hover:scale-110 ${active.includes("bg-black") ? "text-[#D4AF37]" : "text-gray-400 group-hover:text-[#D4AF37]"}`}>
         {icon}
       </span>
-      {/* Show badge on top of icon ONLY when sidebar is collapsed */}
       {isCollapsed && badge > 0 && (
         <span className="absolute -top-2 -right-3 bg-red-500 text-white text-[8px] font-black w-4 h-4 flex items-center justify-center rounded-full animate-pulse shadow-md">
           {badge}
@@ -346,7 +320,6 @@ const SidebarLink = ({ to, icon, label, active, isCollapsed, onClick, badge }) =
     {!isCollapsed && (
       <div className="flex-1 flex items-center justify-between">
         <span className="text-[10px] font-black uppercase tracking-widest truncate">{label}</span>
-        {/* Show badge on the right side when sidebar is open */}
         {badge > 0 && (
           <span className="bg-red-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow-md animate-pulse">
             {badge}

@@ -96,7 +96,7 @@ const Employees = () => {
       );
 
       toast.success(res.data.msg || "Employee deleted");
-      fetchEmployees(); // Refresh list
+      fetchEmployees(); 
     } catch (err) {
       console.error(err);
       toast.error(err.response?.data?.msg || "Error deleting employee");
@@ -117,11 +117,9 @@ const Employees = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          
-          {/* LEFT: ADD EMPLOYEE FORM */}
+    
           <div className="lg:col-span-4">
             <div className="bg-white rounded-[1.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 p-8 relative overflow-hidden group h-fit sticky top-24">
-              {/* Top Accent Line */}
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#B8860B] via-[#D4AF37] to-[#B8860B]"></div>
               
               <h4 className="text-xl font-bold text-[#333333] mb-6 flex items-center gap-3">

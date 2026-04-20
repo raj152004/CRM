@@ -1,5 +1,3 @@
-// OrderConfirmedLeads.jsx
-
 import LeadFormModal from "../pages/LeadFormModal";
 import React, { useEffect, useState } from "react";
 import axios from "axios";
