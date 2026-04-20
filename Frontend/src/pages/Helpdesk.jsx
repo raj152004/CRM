@@ -37,39 +37,68 @@ const Helpdesk = () => {
   }, []);
 
   // 2. Submit Ticket Logic
+  // const handleRaiseTicket = async (e) => {
+  //   e.preventDefault();
+  //   if (!subject.trim() || !message.trim()) return toast.error("Please fill all fields.");
+
+  //   try {
+  //     setLoading(true);
+      
+  //     // Payload for better backend compatibility
+  //     const payload = { 
+  //       subject: subject, 
+  //       message: message,
+  //       content: message, 
+  //       description: message 
+  //     };
+
+  //     await axios.post(
+  //       "http://localhost:5000/api/employees/raise",
+  //       payload,
+  //       { headers: { Authorization: `Bearer ${token}` } }
+  //     );
+
+  //     toast.success("Ticket Dispatched Successfully");
+  //     setSubject("");
+  //     setMessage("");
+      
+  //     // Refresh list after brief delay
+  //     setTimeout(() => fetchMyTickets(), 500);
+  //   } catch (err) {
+  //     toast.error(err.response?.data?.msg || "Dispatch Failed");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
   const handleRaiseTicket = async (e) => {
-    e.preventDefault();
-    if (!subject.trim() || !message.trim()) return toast.error("Please fill all fields.");
+  e.preventDefault();
+  if (!subject.trim() || !message.trim()) return toast.error("Please fill all fields.");
 
-    try {
-      setLoading(true);
-      
-      // Payload for better backend compatibility
-      const payload = { 
-        subject: subject, 
-        message: message,
-        content: message, 
-        description: message 
-      };
+  try {
+    setLoading(true);
+    
+    // ✅ FIX: Backend 'content' mang raha hai, toh hum message ko content bana kar bhejenge
+    const payload = { 
+      subject: subject, // Heading ke liye
+      content: message, // 👈 Asli detail yahan jayegi (Postman ke hisaab se)
+    };
 
-      await axios.post(
-        "http://localhost:5000/api/employees/raise",
-        payload,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+    await axios.post(
+      "http://localhost:5000/api/employees/raise", // 👈 Agar raise wali API kaam nahi kar rahi, toh ye try karo
+      payload,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
 
-      toast.success("Ticket Dispatched Successfully");
-      setSubject("");
-      setMessage("");
-      
-      // Refresh list after brief delay
-      setTimeout(() => fetchMyTickets(), 500);
-    } catch (err) {
-      toast.error(err.response?.data?.msg || "Dispatch Failed");
-    } finally {
-      setLoading(false);
-    }
-  };
+    toast.success("Ticket Submitted!");
+    setsubject("");
+    setmessage("");
+    setTimeout(() => fetchMyTickets(), 500);
+  } catch (err) {
+    toast.error("Failed to send");
+  } finally {
+    setLoading(false);
+  }
+};
 
   const getStatusBadge = (status) => {
     const s = (status || "pending").toLowerCase();

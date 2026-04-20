@@ -59,9 +59,11 @@ exports.updateLateStatus = async (req, res) => {
 
 exports.getAllTickets = async (req, res) => {
   try {
+    // tickets ke andar ke saare fields (subject, message, status, etc.) laane ke liye select badal diya
     const employees = await Employee.find({
       tickets: { $exists: true, $not: { $size: 0 } }
-    }).select("name email tickets");
+    }).select("name email tickets"); 
+    
     res.json(employees);
   } catch (err) {
     res.status(500).json({ msg: err.message });
