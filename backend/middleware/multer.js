@@ -1,38 +1,7 @@
-// // middleware/multer.js
-// const multer = require("multer");
-// const path = require("path");
-
-// // Set storage engine
-// const storage = multer.diskStorage({
-//   destination: function (req, file, cb) {
-//     cb(null, "uploads/tasks"); // Make sure this folder exists
-//   },
-//   filename: function (req, file, cb) {
-//     cb(null, Date.now() + path.extname(file.originalname)); // e.g., 1687981234567.xlsx
-//   },
-// });
-
-// // File filter (optional: only allow Excel)
-// const fileFilter = (req, file, cb) => {
-//   const allowedTypes = [
-//     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-//     "application/vnd.ms-excel",
-//   ];
-//   if (allowedTypes.includes(file.mimetype)) {
-//     cb(null, true);
-//   } else {
-//     cb(new Error("Only Excel files are allowed"), false);
-//   }
-// };
-
-// const upload = multer({ storage, fileFilter });
-
-// module.exports = upload;
 const multer = require("multer");
 const path = require("path");
-const fs = require("fs"); // 🔥 NAYA: File System (Folder banane ke liye)
+const fs = require("fs"); 
 
-// ✅ 1. Check karo folder hai ya nahi, agar nahi hai toh khud bana lo
 const uploadDir = "uploads/tasks";
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
@@ -41,7 +10,7 @@ if (!fs.existsSync(uploadDir)) {
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, uploadDir); // Ab file yahan safe jayegi
+    cb(null, uploadDir); 
   },
   filename: function (req, file, cb) {
     const ext = path.extname(file.originalname);
@@ -49,7 +18,6 @@ const storage = multer.diskStorage({
   },
 });
 
-// ✅ 2. FOOLPROOF FILE FILTER (Allows Excel, Word, PDF, CSV)
 const fileFilter = (req, file, cb) => {
   const allowedMimeTypes = [
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", 
@@ -69,7 +37,7 @@ const fileFilter = (req, file, cb) => {
   if (allowedMimeTypes.includes(file.mimetype) || allowedExts.includes(ext)) {
     cb(null, true);
   } else {
-    console.error(`❌ File Blocked! Mimetype: ${file.mimetype}, Ext: ${ext}`);
+    console.error(` File Blocked! Mimetype: ${file.mimetype}, Ext: ${ext}`);
     cb(new Error("File format not supported!"), false);
   }
 };

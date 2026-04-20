@@ -14,14 +14,14 @@ const sendEmail = async (to, subject, text, html) => {
       from: `"CRM Admin" <${process.env.EMAIL_USER}>`,
       to,
       subject,
-      text,  // plain fallback
-      html,  // 👈 styled version
+      text,  
+      html, 
     };
 
     await transporter.sendMail(mailOptions);
-    console.log("📨 Email sent to", to);
+    console.log("Email sent to", to);
   } catch (err) {
-    console.error("❌ Failed to send email:", err);
+    console.error(" Failed to send email:", err);
   }
 };
 

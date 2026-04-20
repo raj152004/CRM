@@ -3,11 +3,7 @@ const router = express.Router();
 const hrController = require("../controllers/hrController");
 const { protect } = require("../middleware/authMiddleware");
 const roleMiddleware = require("../middleware/roleMiddleware");
-
-// Routes
 router.get("/requests", protect, roleMiddleware("admin","HR"), hrController.getAllRequests);
-
-// Yahan galti ho sakti hai, check karo function names:
 router.put("/leave/:id", protect, roleMiddleware("admin","HR"), hrController.updateLeaveStatus);
 router.put("/late/:id", protect, roleMiddleware("admin","HR"), hrController.updateLateStatus);
 

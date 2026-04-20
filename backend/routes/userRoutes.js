@@ -3,7 +3,6 @@ const router = express.Router();
 const { protect } = require("../middleware/authMiddleware");
 
 router.get("/me", protect, (req, res) => {
-  // Return only safe user info
   res.json({
     _id: req.user._id,
     name: req.user.name,

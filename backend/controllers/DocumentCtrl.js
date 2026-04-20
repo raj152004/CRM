@@ -2,16 +2,13 @@ const cloudinary = require("../config/Cloudinary");
 const streamifier = require("streamifier");
 const Document = require("../models/DocumentModel");
 
-// 🔥 MULTIPLE FILE UPLOAD (different keys bhi chale)
 exports.uploadDocuments = async (req, res) => {
   try {
-    // 👇 IMPORTANT: req.files (array OR object both handle)
     let files = [];
 
     if (Array.isArray(req.files)) {
       files = req.files;
     } else {
-      // different keys case (files1, files2...)
       Object.keys(req.files).forEach((key) => {
         files = files.concat(req.files[key]);
       });
@@ -59,7 +56,6 @@ exports.uploadDocuments = async (req, res) => {
 
 
 
-// 👤 USER → MY DOCUMENTS
 exports.getMyDocs = async (req, res) => {
   try {
     const docs = await Document.find({ user: req.user.id }).sort({ createdAt: -1 });
@@ -71,7 +67,6 @@ exports.getMyDocs = async (req, res) => {
 
 
 
-// 🧑‍💼 HR → ALL DOCUMENTS
 exports.getAllDocs = async (req, res) => {
   try {
     if (req.user.role !== "HR") {
@@ -90,7 +85,6 @@ exports.getAllDocs = async (req, res) => {
 
 
 
-// ⬇️ DOWNLOAD (HR use)
 exports.downloadDocument = async (req, res) => {
   try {
     const doc = await Document.findById(req.params.id);
@@ -107,7 +101,6 @@ exports.downloadDocument = async (req, res) => {
 
 
 
-// ❌ DELETE (ONLY OWNER)
 exports.deleteDoc = async (req, res) => {
   try {
     const doc = await Document.findById(req.params.id);

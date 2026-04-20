@@ -2,7 +2,6 @@ const Leave = require("../models/Leave");
 const Attendance = require("../models/Attendance");
 const Employee = require("../models/Employee");
 
-// 1. GET ALL REQUESTS
 exports.getAllRequests = async (req, res) => {
   try {
     const leaves = await Leave.find().sort({ createdAt: -1 });
@@ -10,7 +9,6 @@ exports.getAllRequests = async (req, res) => {
       lateStatus: { $in: ["pending", "approved", "rejected"] },
     }).sort({ createdAt: -1 });
 
-    // Merging for frontend
     const formattedLeaves = leaves.map(l => ({
       ...l._doc,
       type: l.type || "Leave",
@@ -31,7 +29,6 @@ exports.getAllRequests = async (req, res) => {
   }
 };
 
-// 2. UPDATE Leave Status
 exports.updateLeaveStatus = async (req, res) => {
   try {
     const { status } = req.body;
@@ -46,7 +43,6 @@ exports.updateLeaveStatus = async (req, res) => {
   }
 };
 
-// 3. UPDATE Late Status
 exports.updateLateStatus = async (req, res) => {
   try {
     const { lateStatus } = req.body;
@@ -61,7 +57,6 @@ exports.updateLateStatus = async (req, res) => {
   }
 };
 
-// 4. GET Tickets (Baki functions as it is)
 exports.getAllTickets = async (req, res) => {
   try {
     const employees = await Employee.find({
@@ -115,10 +110,8 @@ exports.updateTicketStatus = async (req, res) => {
 };
 
 
-// controllers/noticeController.js
 const Notice = require("../models/Notice");
 
-// ✅ HR → Create Notice
 exports.createNotice = async (req, res) => {
   try {
     if (req.user.role !== "HR") {

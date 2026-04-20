@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const followUpSchema = new mongoose.Schema({
   lead: { 
     type: mongoose.Schema.Types.ObjectId, 
-    ref: 'Lead', // Aapke Lead model ka naam
+    ref: 'Lead', 
     required: true 
   },
   assignedTo: { 

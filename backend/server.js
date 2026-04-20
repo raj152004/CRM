@@ -19,7 +19,7 @@ const io = socketIo(server, {
   },
 });
 
-// Middleware
+
 app.use(cors());
 app.use(express.json());
 app.use("/uploads", express.static(path.join(__dirname, "uploads/tasks")));
@@ -48,12 +48,12 @@ io.on("connection", (socket) => {
       const receiverSocketId = connectedUsers.get(receiverId);
       if (receiverSocketId) {
         io.to(receiverSocketId).emit("new_notification", notification);
-        console.log("✅ Notification sent to:", receiverId);
+        console.log(" Notification sent to:", receiverId);
       } else {
-        console.log("ℹ️ Receiver is offline:", receiverId);
+        console.log(" Receiver is offline:", receiverId);
       }
     } catch (err) {
-      console.error("❌ Error handling notification:", err.message);
+      console.error(" Error handling notification:", err.message);
     }
   });
 
@@ -69,14 +69,12 @@ io.on("connection", (socket) => {
 });
 
 
-// Middleware to make io accessible in routes
 app.use((req, res, next) => {
   req.io = io;
   req.connectedUsers = connectedUsers;
   next();
 });
 
-// Routes
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const taskRoutes = require("./routes/taskRoute");
@@ -99,8 +97,8 @@ const projectRoutes=require("./routes/projectRoutes")
 
 
 app.use("/api/documents", documentRoutes);
-app.use("/api/auth", authRoutes);       // Login
-app.use("/api/admin", adminRoutes);     // Admin-only features (add employee)
+app.use("/api/auth", authRoutes);       
+app.use("/api/admin", adminRoutes);    
 app.use("/api/tasks", taskRoutes);
 app.use("/api/employees", employeeRoutes);
 app.use("/api/users", userRoutes);
@@ -118,21 +116,15 @@ app.use("/api/leave",leaveRoutes);
 app.use("/api/hr",hrRoutes);
 app.use("/api/projects",projectRoutes)
 
-
-
-
-
-
-// MongoDB Connection
 mongoose.connect(process.env.MONGO_URI, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
 })
-  .then(() => console.log("✅ MongoDB connected"))
-  .catch((err) => console.error("❌ MongoDB connection error:", err));
+  .then(() => console.log(" MongoDB connected"))
+  .catch((err) => console.error(" MongoDB connection error:", err));
 
 // Start server
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });
