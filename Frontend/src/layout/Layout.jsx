@@ -229,11 +229,6 @@ const Layout = () => {
     <AttendanceClock isCollapsed={isCollapsed && !isMobileOpen} />
   </div>
 
-            {/* CLOCK WIDGET */}
-            <div className={`${isCollapsed && !isMobileOpen ? "scale-90 origin-center" : "block"}`}>
-              <AttendanceClock isCollapsed={isCollapsed && !isMobileOpen} />
-            </div>
-
             {/* LOGOUT BUTTON */}
             <button
               onClick={() => { logout(); closeMobileMenu(); }}
