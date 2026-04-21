@@ -7,25 +7,20 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { FaUsers, FaTasks, FaChartLine, FaClipboardList, FaSyncAlt } from "react-icons/fa";
 
-// Executive Palette
 const COLORS = ["#D4AF37", "#AA8C2C", "#333333"]; 
 const smokeWhite = "bg-[#F5F5F5]";
 const metallicGold = "text-[#D4AF37]";
-
 const AdminDashboard = () => {
   const { user } = useAuth();
   const [counts, setCounts] = useState({ employees: 0, tasks: 0 });
   const [recentTasks, setRecentTasks] = useState([]);
   const [performance, setPerformance] = useState([]);
   const [loading, setLoading] = useState(true);
-
   const fetchData = async () => {
     try {
       setLoading(true);
       const token = localStorage.getItem("token");
       const headers = { Authorization: `Bearer ${token}` };
-
-      // Parallel Data Fetching
       const [empRes, taskRes, recentTaskRes, perfRes] = await Promise.all([
         axios.get("/employees/count", { headers }).catch(() => ({ data: { count: 0 } })),
         axios.get("/tasks/count", { headers }).catch(() => ({ data: { count: 0 } })),

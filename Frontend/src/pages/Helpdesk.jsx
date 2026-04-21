@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-hot-toast";
-import { 
-  FaTicketAlt, FaPaperPlane, FaSpinner, 
-  FaHistory, FaCircle, FaShieldAlt, FaCalendarDay 
+import {
+  FaTicketAlt, FaPaperPlane, FaSpinner,
+  FaHistory, FaCircle, FaShieldAlt, FaCalendarDay
 } from "react-icons/fa";
 
 const Helpdesk = () => {
@@ -12,14 +12,11 @@ const Helpdesk = () => {
   const [loading, setLoading] = useState(false);
   const [myTickets, setMyTickets] = useState([]);
   const [fetching, setFetching] = useState(true);
-  
   const token = localStorage.getItem("token");
-
-  // 1. Fetch Employee's Tickets
   const fetchMyTickets = async () => {
     try {
       setFetching(true);
-      // Backend route check karein: /api/employees/tickets ya /api/employees/my-tickets
+
       const res = await axios.get("http://localhost:5000/api/employees/tickets", {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -36,69 +33,34 @@ const Helpdesk = () => {
     fetchMyTickets();
   }, []);
 
-  // 2. Submit Ticket Logic
-  // const handleRaiseTicket = async (e) => {
-  //   e.preventDefault();
-  //   if (!subject.trim() || !message.trim()) return toast.error("Please fill all fields.");
-
-  //   try {
-  //     setLoading(true);
-      
-  //     // Payload for better backend compatibility
-  //     const payload = { 
-  //       subject: subject, 
-  //       message: message,
-  //       content: message, 
-  //       description: message 
-  //     };
-
-  //     await axios.post(
-  //       "http://localhost:5000/api/employees/raise",
-  //       payload,
-  //       { headers: { Authorization: `Bearer ${token}` } }
-  //     );
-
-  //     toast.success("Ticket Dispatched Successfully");
-  //     setSubject("");
-  //     setMessage("");
-      
-  //     // Refresh list after brief delay
-  //     setTimeout(() => fetchMyTickets(), 500);
-  //   } catch (err) {
-  //     toast.error(err.response?.data?.msg || "Dispatch Failed");
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
   const handleRaiseTicket = async (e) => {
-  e.preventDefault();
-  if (!subject.trim() || !message.trim()) return toast.error("Please fill all fields.");
+    e.preventDefault();
+    if (!subject.trim() || !message.trim()) return toast.error("Please fill all fields.");
 
-  try {
-    setLoading(true);
-    
-    // ✅ FIX: Backend 'content' mang raha hai, toh hum message ko content bana kar bhejenge
-    const payload = { 
-      subject: subject, // Heading ke liye
-      content: message, // 👈 Asli detail yahan jayegi (Postman ke hisaab se)
-    };
+    try {
+      setLoading(true);
 
-    await axios.post(
-      "http://localhost:5000/api/employees/raise", // 👈 Agar raise wali API kaam nahi kar rahi, toh ye try karo
-      payload,
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
+      const payload = {
+        subject: subject,
+        content: message,
+      };
 
-    toast.success("Ticket Submitted!");
-    setsubject("");
-    setmessage("");
-    setTimeout(() => fetchMyTickets(), 500);
-  } catch (err) {
-    toast.error("Failed to send");
-  } finally {
-    setLoading(false);
-  }
-};
+      await axios.post(
+        "http://localhost:5000/api/employees/raise",
+        payload,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      toast.success("Ticket Submitted!");
+      setsubject("");
+      setmessage("");
+      setTimeout(() => fetchMyTickets(), 500);
+    } catch (err) {
+      toast.error("Failed to send");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const getStatusBadge = (status) => {
     const s = (status || "pending").toLowerCase();
@@ -113,7 +75,7 @@ const Helpdesk = () => {
   return (
     <div className="min-h-screen bg-[#F8F9FA] p-4 md:p-8 font-sans text-gray-800 text-left">
       <div className="max-w-6xl mx-auto">
-        
+
         {/* TOP HEADER */}
         <div className="flex flex-col md:flex-row justify-between items-center mb-10 gap-4 border-b border-[#D4AF37]/10 pb-6 text-left">
           <div className="w-full">
@@ -123,16 +85,16 @@ const Helpdesk = () => {
             <p className="text-[9px] font-black text-[#D4AF37] uppercase tracking-[0.4em] mt-1 text-left">Employee Support Terminal</p>
           </div>
           <div className="flex items-center gap-4 w-full md:w-auto justify-start md:justify-end">
-             <div className="bg-white px-5 py-2 rounded-2xl shadow-sm border border-[#D4AF37]/20 flex flex-col items-center">
-                <span className="text-[8px] font-black text-gray-400 uppercase tracking-widest leading-none">Status Records</span>
-                <span className="text-lg font-black text-[#B8860B] leading-none mt-1">{myTickets.length}</span>
-             </div>
-             <FaShieldAlt className="text-[#D4AF37] opacity-40" size={24} />
+            <div className="bg-white px-5 py-2 rounded-2xl shadow-sm border border-[#D4AF37]/20 flex flex-col items-center">
+              <span className="text-[8px] font-black text-gray-400 uppercase tracking-widest leading-none">Status Records</span>
+              <span className="text-lg font-black text-[#B8860B] leading-none mt-1">{myTickets.length}</span>
+            </div>
+            <FaShieldAlt className="text-[#D4AF37] opacity-40" size={24} />
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
+
           {/* LEFT: FORM SECTION */}
           <div className="lg:col-span-5 lg:sticky lg:top-10">
             <div className="bg-white/80 backdrop-blur-md p-8 rounded-[2.5rem] shadow-xl shadow-gray-200/50 border border-white">
@@ -141,8 +103,8 @@ const Helpdesk = () => {
                   <FaTicketAlt size={18} />
                 </div>
                 <div className="text-left">
-                   <h3 className="text-xs font-black text-gray-800 uppercase tracking-widest">New Ticket</h3>
-                   <p className="text-[9px] font-bold text-gray-400 uppercase tracking-tighter">Submit Your Concern</p>
+                  <h3 className="text-xs font-black text-gray-800 uppercase tracking-widest">New Ticket</h3>
+                  <p className="text-[9px] font-bold text-gray-400 uppercase tracking-tighter">Submit Your Concern</p>
                 </div>
               </div>
 

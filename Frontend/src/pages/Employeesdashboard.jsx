@@ -98,7 +98,7 @@ const EmployeesDashboard = () => {
 
   useEffect(() => {
     fetchDashboardData();
-    const interval = setInterval(fetchDashboardData, 10000); // Har 10 sec check karega ki HR ne approve kiya ya nahi
+    const interval = setInterval(fetchDashboardData, 10000);
     return () => clearInterval(interval);
   }, [user]);
 
@@ -122,12 +122,12 @@ const EmployeesDashboard = () => {
   };
 
   const handleLocationPunch = (actionType) => {
-    // 🔥 PUNCH IN TIME CHECK 🔥
+
     if (actionType === "In" && !isLateApproved) {
       const now = new Date();
-      // Agar 10:15 AM ke baad Punch In dabaya
-      if (now.getHours() > 10 || (now.getHours() === 10 && now.getMinutes() > 15)) {
-        setIsLatePunchModalOpen(true); // Modal khul jayega
+   
+      if (now.getHours() > 10 || (now.getHours() === 10 && now.getMinutes() > 30)) {
+        setIsLatePunchModalOpen(true);
         return;
       }
     }
@@ -178,7 +178,6 @@ const EmployeesDashboard = () => {
     }
   };
 
-  // --- Modal Submit Handlers ---
   const handleLatePunchSubmit = async () => {
     if (!lateReason.trim()) return toast.error("Please provide a reason for being late");
     setLoading(true);
@@ -189,7 +188,7 @@ const EmployeesDashboard = () => {
       );
       toast.success("Late Entry approval sent to HR.");
       setIsLatePunchModalOpen(false);
-      setLatePunchPending(true); // Button ko 'Pending...' me badal dega
+      setLatePunchPending(true); 
       setLateReason("");
     } catch (err) { toast.error("Failed to send request"); } 
     finally { setLoading(false); }

@@ -9,30 +9,19 @@ const Attendance = () => {
   const [error, setError] = useState("");
   const [summary, setSummary] = useState({});
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
-
-  // ✅ FIX 1: Smart Status Checker
   const getStatus = (punchInTime, punchOutTime) => {
-    // Agar dono mein se ek bhi missing hai toh Absent/Pending
-    if (!punchInTime || !punchOutTime) return "Absent";
 
-    // MongoDB ke date format ko properly read karna
+    if (!punchInTime || !punchOutTime) return "Absent";
     const inDate = new Date(punchInTime);
     const outDate = new Date(punchOutTime);
-
-    // Agar real date nahi hai (jaise manual text '10:30' save ho gaya ho)
     if (isNaN(inDate.getTime())) {
-      return "Present"; // Fallback ke liye
+      return "Present";
     }
-
     const diffMs = outDate - inDate;
     const hours = diffMs / (1000 * 60 * 60);
-
-    // 🔥 TESTING BYPASS:
-    // Abhi aap test kar rahe ho, toh main ise '0 hours' par hi Present kar raha hu taaki aapko result dikhe.
-    // Jab system live ho jaye, toh `hours >= 0` ko `hours >= 7.5` kar dena.
     if (hours >= 0) return "Present";
 
-   
+
   };
 
   const formatTime = (timeStr) => {

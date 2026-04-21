@@ -8,8 +8,6 @@ const Documentation = () => {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const token = localStorage.getItem("token");
-
-  // --- 1. FETCH LIVE DATA ---
   const fetchDocuments = async () => {
     if (!token) return;
     try {

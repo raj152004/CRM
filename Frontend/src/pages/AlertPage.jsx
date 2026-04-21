@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { FaBroadcastTower, FaBell, FaInfoCircle, FaSpinner } from "react-icons/fa";
 import { useContext } from "react";
-import { AuthContext } from "../context/AuthContext"; // path check kar lena
+import { AuthContext } from "../context/AuthContext"; 
 const AlertPage = () => {
   const { user } = useContext(AuthContext);
 
@@ -49,11 +49,8 @@ const createNotice = async () => {
 
     alert("Notice sent successfully ✅");
 
-    // reset fields
     setTitle("");
     setMessage("");
-
-    // refresh list
     fetchAlerts();
 
   } catch (error) {

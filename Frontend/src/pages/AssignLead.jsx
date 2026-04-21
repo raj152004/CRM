@@ -153,7 +153,7 @@ const LeadUploadForm = ({ onLeadAdded }) => {
                     onClick={handleExcelUpload}
                     className="w-full mt-4 bg-black text-[#D4AF37] py-3 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg hover:bg-[#D4AF37] hover:text-white transition-all active:scale-95 flex items-center justify-center gap-2"
                    >
-                     <FaFileExcel /> Process Bulk
+                     <FaFileExcel />UPLOAD
                    </button>
                 </div>
               </div>
@@ -219,7 +219,7 @@ const LeadUploadForm = ({ onLeadAdded }) => {
                   type="submit"
                   className="px-12 py-4 rounded-2xl bg-gradient-to-r from-[#1a1a1a] to-[#333] text-white hover:from-[#B8860B] hover:to-[#D4AF37] transition-all duration-500 shadow-xl flex items-center gap-4 group active:scale-95"
                 >
-                  <span className="text-[10px] font-black uppercase tracking-[0.3em]">Register Lead</span>
+                  <span className="text-[10px] font-black uppercase tracking-[0.3em]">Register</span>
                   <FaPlusCircle className="text-[#D4AF37] group-hover:text-white transition-colors" />
                 </button>
               </div>

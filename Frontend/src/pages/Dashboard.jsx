@@ -2,7 +2,6 @@ import { useAuth } from "../context/AuthContext";
 import AdminDashboard from "./Admindashboard";
 import EmployeesDashboard from "./Employeesdashboard";
 import HRDashboard from "./HRDashboard";
-// import HR from "./HR";
 
 const Dashboard = () => {
   const { user, loading } = useAuth();

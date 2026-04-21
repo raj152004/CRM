@@ -10,10 +10,8 @@ const HR = () => {
     email: "",
     password: "",
     role: "employee",
-    department: "Sales", // Default set to Sales
+    department: "Sales", 
   });
-
-  // Theme Constants
   const smokeWhite = "bg-[#F5F5F5]";
   const metallicGold = "text-[#D4AF37]";
   const goldBg = "bg-[#D4AF37]";
