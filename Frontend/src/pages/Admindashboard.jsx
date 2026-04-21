@@ -7,7 +7,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { FaUsers, FaTasks, FaChartLine, FaClipboardList, FaSyncAlt } from "react-icons/fa";
 
-const COLORS = ["#D4AF37", "#AA8C2C", "#333333"]; 
+const COLORS = ["#D4AF37", "#AA8C2C", "#333333"];
 const smokeWhite = "bg-[#F5F5F5]";
 const metallicGold = "text-[#D4AF37]";
 const AdminDashboard = () => {
@@ -23,6 +23,7 @@ const AdminDashboard = () => {
       const headers = { Authorization: `Bearer ${token}` };
       const [empRes, taskRes, recentTaskRes, perfRes] = await Promise.all([
         axios.get("/employees/count", { headers }).catch(() => ({ data: { count: 0 } })),
+        axios.get("/HR/count", { headers }).catch(() => ({ data: { count: 0 } })),
         axios.get("/tasks/count", { headers }).catch(() => ({ data: { count: 0 } })),
         axios.get("/tasks/recent", { headers }).catch(() => ({ data: [] })),
         axios.get("/employees/performance", { headers }).catch(() => ({ data: { performance: [] } }))
@@ -63,7 +64,7 @@ const AdminDashboard = () => {
   return (
     <div className={`min-h-screen ${smokeWhite} p-4 sm:p-8 font-sans`}>
       <div className="max-w-7xl mx-auto">
-        
+
         {/* HEADER */}
         <div className="mb-10 border-b border-[#D4AF37]/30 pb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
@@ -151,9 +152,8 @@ const AdminDashboard = () => {
                     <p className="text-xs font-bold text-gray-800 uppercase truncate">{task.title}</p>
                     <p className="text-[9px] font-bold text-[#D4AF37] uppercase tracking-tighter">To: {task.assignedTo?.name || "N/A"}</p>
                   </div>
-                  <span className={`text-[8px] font-black px-2.5 py-1 rounded-full uppercase border ${
-                    task.status === 'completed' ? 'bg-green-50 text-green-600 border-green-200' : 'bg-orange-50 text-orange-600 border-orange-200'
-                  }`}>
+                  <span className={`text-[8px] font-black px-2.5 py-1 rounded-full uppercase border ${task.status === 'completed' ? 'bg-green-50 text-green-600 border-green-200' : 'bg-orange-50 text-orange-600 border-orange-200'
+                    }`}>
                     {task.status}
                   </span>
                 </div>
@@ -188,8 +188,8 @@ const AdminDashboard = () => {
                       <td className="py-4 text-xs font-black text-orange-400">{item.pending}</td>
                       <td className="py-4 text-right">
                         <div className="h-1.5 w-16 bg-gray-100 rounded-full ml-auto overflow-hidden">
-                          <div 
-                            className="h-full bg-[#D4AF37]" 
+                          <div
+                            className="h-full bg-[#D4AF37]"
                             style={{ width: `${(item.completed / (item.completed + item.pending || 1)) * 100}%` }}
                           ></div>
                         </div>

@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-hot-toast";
+import { useAuth } from "../context/AuthContext";
 
 const HR = () => {
+  const { user } = useAuth();
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
@@ -10,7 +12,7 @@ const HR = () => {
     email: "",
     password: "",
     role: "employee",
-    department: "Sales", 
+    department: "Sales",
   });
   const smokeWhite = "bg-[#F5F5F5]";
   const metallicGold = "text-[#D4AF37]";
@@ -53,7 +55,10 @@ const HR = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      toast.success(res.data.msg || "Employee added");
+      toast.success(
+        res.data.msg ||
+        (form.role === "HR" ? "HR added successfully" : "Employee added successfully")
+      );
       setForm({
         name: "",
         email: "",
@@ -86,7 +91,7 @@ const HR = () => {
   return (
     <div className={`min-h-screen ${smokeWhite} p-4 sm:p-8 font-sans text-[#333333]`}>
       <div className="max-w-6xl mx-auto">
-        
+
         {/* HEADER SECTION */}
         <div className="mb-8 border-b border-[#D4AF37]/30 pb-4">
           <h2 className="text-3xl font-black tracking-tight text-gray-800 uppercase italic">
@@ -96,7 +101,7 @@ const HR = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          
+
           {/* LEFT: ADD EMPLOYEE FORM */}
           <div className="lg:col-span-4">
             <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 sticky top-24">
@@ -104,7 +109,7 @@ const HR = () => {
                 <span className="w-2 h-2 bg-[#D4AF37] rounded-full"></span>
                 New Member
               </h4>
-              
+
               <form onSubmit={handleAdd} className="space-y-4">
                 <div className="space-y-1">
                   <label className="text-[10px] font-bold text-gray-400 uppercase ml-1">Full Name</label>
@@ -155,11 +160,11 @@ const HR = () => {
                     >
                       <option value="Sales">Sales</option>
                       <option value="IT">IT</option>
-                      <option value="Marketing">Marketing</option>
                     </select>
                   </div>
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold text-gray-400 uppercase ml-1">Role</label>
+
                     <select
                       name="role"
                       value={form.role}
@@ -167,12 +172,16 @@ const HR = () => {
                       className="w-full bg-[#F9FAFB] border border-gray-200 rounded-xl px-3 py-3 text-sm focus:border-[#D4AF37] outline-none"
                     >
                       <option value="employee">Employee</option>
+
+                      {user?.role === "admin" && (
+                        <option value="HR">HR</option>
+                      )}
                     </select>
                   </div>
                 </div>
 
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   className="w-full bg-black text-[#D4AF37] font-black uppercase tracking-widest text-[10px] py-4 rounded-xl mt-4 hover:bg-gray-900 transition-all active:scale-95 shadow-lg shadow-black/10"
                 >
                   Registered
@@ -191,6 +200,7 @@ const HR = () => {
                 </h4>
                 <span className="bg-gray-100 text-gray-600 text-[10px] font-black px-3 py-1 rounded-full uppercase">
                   Count: {employees.filter(e => e.role === 'employee').length}
+                  Count: {employees.filter(e => e.role === 'HR').length}
                 </span>
               </div>
 
@@ -204,53 +214,121 @@ const HR = () => {
                       <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-right">Actions</th>
                     </tr>
                   </thead>
+                  {/* STAFF TABLE BODY */}
                   <tbody className="divide-y divide-gray-50">
-                    {employees.filter(emp => emp.role === "employee").map((emp) => (
-                      <tr key={emp._id} className="hover:bg-gray-50/50 transition-colors">
-                        <td className="px-6 py-4">
-                          <p className="text-sm font-bold text-gray-800">{emp.name}</p>
-                          <p className="text-[11px] text-gray-400">{emp.email}</p>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-[9px] font-black uppercase border border-gray-200">
-                            {emp.department}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-right">
-                          <button
-                            onClick={() => handleDelete(emp._id)}
-                            className="text-red-500 hover:text-red-700 text-[10px] font-black uppercase tracking-widest transition-all p-2 hover:bg-red-50 rounded-lg"
-                          >
-                            DELETE
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                    {employees
+                      .filter((emp) => emp.role !== "admin" && emp.role !== "Admin") // ❌ Admin ko hide kiya
+                      .map((emp) => (
+                        <tr key={emp._id} className="hover:bg-[#FDFBF5]/50 transition-all duration-300 group">
+
+                          {/* NAME & ROLE COLUMN */}
+                          <td className="px-6 py-4">
+                            <div className="flex items-center gap-3">
+                              {/* Dynamic Status Dot */}
+                              <div className={`w-2 h-2 rounded-full shrink-0 ${emp.role?.toLowerCase() === 'hr'
+                                  ? 'bg-[#D4AF37] shadow-[0_0_8px_rgba(212,175,55,0.5)]'
+                                  : 'bg-green-500'
+                                }`}></div>
+
+                              <div className="flex flex-col">
+                                <div className="flex items-center gap-2">
+                                  <p className="text-sm font-black text-gray-800 uppercase tracking-tight">
+                                    {emp.name}
+                                  </p>
+                                  {/* Metallic Gold Badge for HR */}
+                                  {(emp.role?.toLowerCase() === 'hr') && (
+                                    <span className="bg-black text-[#D4AF37] text-[7px] font-black px-1.5 py-1.0 rounded-sm uppercase tracking-widest border border-[#D4AF37]/30">
+                                      HR Official
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[11px] text-gray-400 font-bold">{emp.email}</p>
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* DEPARTMENT COLUMN */}
+                          <td className="px-6 py-4">
+                            <span className="px-3 py-1 rounded-lg bg-[#F8F9FA] text-gray-500 text-[9px] font-black uppercase tracking-tighter border border-gray-100 shadow-sm">
+                              {emp.department}
+                            </span>
+                          </td>
+
+                          {/* ACTIONS COLUMN (PREMIUM DELETE) */}
+                          <td className="px-6 py-4 text-right">
+                            <button
+                              onClick={() => handleDelete(emp._id)}
+                              className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-red-50 text-red-500 hover:bg-red-600 hover:text-white transition-all duration-300 shadow-sm group-hover:scale-110 active:scale-95"
+                              title="Remove Member"
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-4 w-4"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
                   </tbody>
                 </table>
               </div>
 
               {/* MOBILE CARD LIST */}
-              <div className="md:hidden divide-y divide-gray-100">
-                {employees.filter(emp => emp.role === "employee").map((emp) => (
-                  <div key={emp._id} className="p-5 space-y-3">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <p className="text-sm font-bold text-gray-800 uppercase">{emp.name}</p>
-                        <p className="text-[11px] text-gray-400">{emp.email}</p>
+              {/* MOBILE CARD LIST (Responsive) */}
+              <div className="md:hidden divide-y divide-gray-100 bg-white">
+                {employees
+                  .filter((emp) => emp.role?.toLowerCase() !== "admin") // ❌ Admin hide kiya
+                  .map((emp) => (
+                    <div key={emp._id} className="p-5 space-y-4 hover:bg-[#FDFBF5]/30 transition-colors">
+
+                      {/* Top Section: Name & Department */}
+                      <div className="flex justify-between items-start">
+                        <div className="flex gap-3">
+                          {/* Status Dot */}
+                          <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${emp.role?.toLowerCase() === 'hr' ? 'bg-[#D4AF37] shadow-[0_0_5px_rgba(212,175,55,0.6)]' : 'bg-green-500'
+                            }`}></div>
+
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="text-sm font-black text-gray-800 uppercase tracking-tight">{emp.name}</p>
+                              {emp.role?.toLowerCase() === 'hr' && (
+                                <span className="bg-black text-[#D4AF37] text-[7px] font-black px-1.5 py-0.5 rounded-sm uppercase border border-[#D4AF37]/20">
+                                  HR
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-gray-400 font-bold mt-0.5">{emp.email}</p>
+                          </div>
+                        </div>
+
+                        <span className="px-2 py-1 rounded-md bg-gray-50 text-gray-500 text-[9px] font-black uppercase border border-gray-100 whitespace-nowrap">
+                          {emp.department}
+                        </span>
                       </div>
-                      <span className="px-2 py-1 rounded-md bg-[#D4AF37]/10 text-[#D4AF37] text-[9px] font-black uppercase border border-[#D4AF37]/20">
-                        {emp.department}
-                      </span>
+
+                      {/* Bottom Section: Action Button */}
+                      <button
+                        onClick={() => handleDelete(emp._id)}
+                        className="w-full group flex items-center justify-center gap-2 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white py-2.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-300 active:scale-95 border border-red-100/50"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-3.5 w-3.5 transition-colors"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        <span>Remove Member</span>
+                      </button>
                     </div>
-                    <button
-                      onClick={() => handleDelete(emp._id)}
-                      className="w-full bg-red-50 text-red-600 py-2 rounded-lg text-[9px] font-black uppercase tracking-widest active:scale-95 transition-all"
-                    >
-                      Delete Employee
-                    </button>
-                  </div>
-                ))}
+                  ))}
               </div>
 
               {employees.filter(e => e.role === 'employee').length === 0 && (
