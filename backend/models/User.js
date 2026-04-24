@@ -5,6 +5,7 @@ const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true }, 
   password: { type: String, required: true },
   role: { type: String, enum: ["admin", "employee"], default: "employee" },
-});
+  biometricId: { type: String, unique: true, sparse: true },
+  });
 
 module.exports = mongoose.model("User", userSchema);
